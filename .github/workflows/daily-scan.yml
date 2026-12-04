@@ -1,0 +1,78 @@
+name: Daily Market Dip Scan
+
+on:
+  schedule:
+    # 06:00 AM ICT (UTC+7) = 23:00 UTC previous day
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      skip_thai_funds:
+        description: 'Skip Thai Mutual Funds fetch (faster debug run)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-market-dip-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Scan Markets & Update screener_results.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Dip Hunter Market Scanner
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+          SKIP_THAI_FUNDS: ${{ github.event.inputs.skip_thai_funds || 'false' }}
+        run: |
+          python scripts/scan_market.py --output data/screener_results.json
+
+      - name: Validate generated JSON output
+        run: |
+          python -c "
+          import json
+          with open('data/screener_results.json', 'r', encoding='utf-8') as f:
+              data = json.load(f)
+          cats = data.get('categories', {})
+          assert len(cats) == 4, f'Expected 4 categories, got {len(cats)}'
+          for key, cat in cats.items():
+              print(f'{key}: total_scanned={cat.get(\"total_scanned\")}, strict={cat.get(\"strict_count\")}, items={len(cat.get(\"items\", []))}')
+          "
+
+      - name: Commit & Push updated screener_results.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data/screener_results.json; then
+            echo "No changes in data/screener_results.json — skipping commit."
+          else
+            git add data/screener_results.json
+            SCAN_DATE=$(TZ='Asia/Bangkok' date '+%Y-%m-%d %H:%M ICT')
+            git commit -m "chore(data): update daily dip scan ($SCAN_DATE)"
+            git push
+          fi

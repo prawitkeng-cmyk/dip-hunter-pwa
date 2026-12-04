@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="trend" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="dip" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="4"/>
+  <!-- Subtle reference guides -->
+  <g fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="3" stroke-dasharray="10 10">
+    <line x1="76" y1="154" x2="436" y2="154"/>
+    <line x1="76" y1="256" x2="436" y2="256"/>
+    <line x1="76" y1="358" x2="436" y2="358"/>
+  </g>
+  <!-- EMA200 ascending support curve -->
+  <path d="M84 378 Q220 338 428 242" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 14"/>
+  <!-- Main uptrend surge -->
+  <path d="M84 358 L166 286 L218 308 L314 144" fill="none" stroke="url(#trend)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pullback dip segment -->
+  <path d="M314 144 L374 222 L428 190" fill="none" stroke="url(#dip)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 60D Peak point -->
+  <circle cx="314" cy="144" r="14" fill="#34d399"/>
+  <!-- Target Dip entry crosshair -->
+  <circle cx="374" cy="222" r="40" fill="none" stroke="#f97316" stroke-width="6" opacity="0.38"/>
+  <circle cx="374" cy="222" r="22" fill="url(#dip)"/>
+  <circle cx="374" cy="222" r="8" fill="#090d16"/>
+</svg>

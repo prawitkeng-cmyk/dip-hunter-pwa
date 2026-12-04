@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Dip Hunter PWA — ระบบสแกนและวิเคราะห์หุ้นนอก หุ้นไทย SET100 กองทุนนอก ETF และกองทุนไทย ที่ย่อตัวในขาขึ้น (Buy the Dip / Pullback Screener)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dip Hunter" />
+  <title>Dip Hunter — Buy-the-Dip Pullback Screener PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Top Navigation -->
+  <header class="top-nav">
+    <div class="top-accent-line"></div>
+    <div class="nav-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="icon.svg" alt="" width="38" height="38" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Dip Hunter</h1>
+            <span id="dataModeChip" class="mode-chip">กำลังโหลด</span>
+          </div>
+          <div class="brand-meta">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="lastUpdatedLabel">กำลังดึงผลสแกนล่าสุด...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btnInstallPwa" type="button" class="btn btn-emerald hidden" title="ติดตั้งแอปลงหน้าจอมือถือ (PWA)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          <span class="btn-label-desktop">ติดตั้งแอป</span>
+        </button>
+
+        <a id="navStockAlertLink" href="https://prawitkeng-cmyk.github.io/stock-alert-pwa/" target="_blank" rel="noopener noreferrer"
+          class="btn" title="เปิด Portfolio Pro (stock-alert-pwa)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="btn-label-desktop">Stock Alert</span>
+        </a>
+
+        <button id="btnReloadData" type="button" class="btn btn-icon" title="รีเฟรชข้อมูลสแกนล่าสุด">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button id="btnOpenSettings" type="button" class="btn btn-icon" title="ตั้งค่าธีมและเชื่อมต่อ Google Sheets / LINE OA">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Executive KPI Strip -->
+    <section class="kpi-grid" aria-label="ภาพรวมผลสแกน">
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Strict Match (4 หมวด)</span>
+          <span class="val-emerald">●</span>
+        </div>
+        <div id="kpiStrictTotal" class="kpi-value mono val-emerald">-</div>
+        <div id="kpiStrictSub" class="kpi-sub">1Y &gt; +50% • ย่อ -10% ถึง -20%</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Avg Dip Score (หมวดนี้)</span>
+          <span class="val-sky">★</span>
+        </div>
+        <div id="kpiAvgScore" class="kpi-value mono val-sky">-</div>
+        <div id="kpiAvgScoreSub" class="kpi-sub">คะแนนเฉลี่ย Top 10 ปัจจุบัน</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>ยืนเหนือ EMA 200</span>
+          <span class="val-emerald">▲</span>
+        </div>
+        <div id="kpiAboveEma" class="kpi-value mono">-</div>
+        <div class="kpi-sub">โครงสร้างขาขึ้นระยะยาวยังแกร่ง</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>RSI โซนเก็บของ (30–50)</span>
+          <span class="val-orange">◎</span>
+        </div>
+        <div id="kpiRsiZone" class="kpi-value mono val-orange">-</div>
+        <div class="kpi-sub">ย่อตัวสวย ไม่เสียทรง</div>
+      </div>
+    </section>
+
+    <!-- 4-Category Navigation Tabs -->
+    <nav class="category-tabs-wrap" aria-label="หมวดหมู่สินทรัพย์">
+      <div class="category-tabs" id="categoryTabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" class="cat-tab active" data-cat="us_stocks" id="tab-us_stocks">
+          <span class="cat-tab-top">
+            <span class="cat-flag" aria-hidden="true">🇺🇸</span>
+            <span class="cat-name">หุ้นนอก</span>
+          </span>
+          <span class="cat-count mono" id="count-us_stocks">0</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" class="cat-tab" data-cat="thai_stocks" id="tab-thai_stocks">
+          <span class="cat-tab-top">
+            <span class="cat-flag" aria-hidden="true">🇹🇭</span>
+            <span class="cat-name">หุ้นไทย</span>
+          </span>
+          <span class="cat-count mono" id="count-thai_stocks">0</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" class="cat-tab" data-cat="foreign_etfs" id="tab-foreign_etfs">
+          <span class="cat-tab-top">
+            <span class="cat-flag" aria-hidden="true">🌍</span>
+            <span class="cat-name">กองทุนนอก</span>
+          </span>
+          <span class="cat-count mono" id="count-foreign_etfs">0</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" class="cat-tab" data-cat="thai_funds" id="tab-thai_funds">
+          <span class="cat-tab-top">
+            <span class="cat-flag" aria-hidden="true">🏛️</span>
+            <span class="cat-name">กองทุนไทย</span>
+          </span>
+          <span class="cat-count mono" id="count-thai_funds">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Real-Time Interactive Filter & Sort Controls -->
+    <section class="filter-panel" aria-label="ตัวกรองและการเรียงลำดับ">
+      <div class="filter-top-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+          </svg>
+          <input id="searchInput" type="search" class="pro-input" placeholder="ค้นหา Ticker, ชื่อหุ้น/กองทุน, กลุ่ม... (กด /)" autocomplete="off" />
+          <button id="btnClearSearch" type="button" class="search-clear hidden" aria-label="ล้างคำค้นหา">&times;</button>
+        </div>
+
+        <select id="sortSelect" class="pro-input sort-select" aria-label="เรียงลำดับ">
+          <option value="score_desc">เรียง: Dip Score สูง → ต่ำ</option>
+          <option value="return_desc">เรียง: กำไร 1 ปี สูง → ต่ำ</option>
+          <option value="pullback_asc">เรียง: ย่อตัวลึกสุด</option>
+          <option value="rsi_asc">เรียง: RSI ต่ำ → สูง</option>
+          <option value="change_desc">เรียง: เปลี่ยนแปลง 1D สูง → ต่ำ</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+          <button id="btnViewCards" type="button" class="view-btn active">การ์ด</button>
+          <button id="btnViewTable" type="button" class="view-btn">ตาราง</button>
+        </div>
+
+        <button id="btnToggleFiltersMobile" type="button" class="btn filter-toggle-mobile" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12m-9 8h6" />
+          </svg>
+          <span>ตัวกรอง</span>
+        </button>
+      </div>
+
+      <!-- Sliders & Quick Chips -->
+      <div id="filterSlidersArea" class="filter-sliders-area">
+        <div class="sliders-grid">
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="sliderMin1Y">กำไรขั้นต่ำ 1 ปี (1Y Return ≥)</label>
+              <span id="valMin1Y" class="slider-val mono val-emerald">+50%</span>
+            </div>
+            <input id="sliderMin1Y" type="range" class="pro-range range-emerald" min="0" max="120" step="5" value="50" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="sliderMinDip">ย่อตัวขั้นต่ำจาก High 1–2M</label>
+              <span id="valMinDip" class="slider-val mono val-orange">-10%</span>
+            </div>
+            <input id="sliderMinDip" type="range" class="pro-range range-orange" min="0" max="30" step="1" value="10" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="sliderMaxDip">ย่อตัวสูงสุดไม่เกิน (Max Dip)</label>
+              <span id="valMaxDip" class="slider-val mono val-orange">-20%</span>
+            </div>
+            <input id="sliderMaxDip" type="range" class="pro-range range-orange" min="5" max="45" step="1" value="20" />
+          </div>
+        </div>
+
+        <div class="quick-chips-row">
+          <div class="chips-left">
+            <button id="chipAutoRelax" type="button" class="toggle-chip active-amber" aria-pressed="true" title="หากตัวผ่านเกณฑ์หลักไม่ครบ 10 ตัว ให้ลดเกณฑ์อัตโนมัติพร้อมติดป้าย Relaxed Filter">
+              <span>⚡ Auto-Relax เติมครบ 10</span>
+            </button>
+            <button id="chipAboveEma" type="button" class="toggle-chip" aria-pressed="false" title="แสดงเฉพาะตัวที่ราคาปัจจุบันอยู่เหนือ EMA 200">
+              <span>▲ เหนือ EMA 200 เท่านั้น</span>
+            </button>
+            <button id="chipRsiZone" type="button" class="toggle-chip" aria-pressed="false" title="แสดงเฉพาะตัวที่ RSI(14) อยู่ในช่วง 30 ถึง 50">
+              <span>◎ RSI 30–50</span>
+            </button>
+            <button id="chipShowAllPool" type="button" class="toggle-chip" aria-pressed="false" title="ขยายจาก Top 10 เป็นดูทั้งหมดที่สแกนมาในหมวดนี้">
+              <span>ดู Pool ทั้งหมด</span>
+            </button>
+          </div>
+          <button id="btnResetFilters" type="button" class="reset-link hidden">↺ คืนค่าเริ่มต้น (+50% / -10%..-20%)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Relaxed Filter Notice Banner -->
+    <div id="relaxNoticeBanner" class="notice-banner hidden" role="status">
+      <span class="notice-banner-icon" aria-hidden="true">⚡</span>
+      <div id="relaxNoticeText"></div>
+    </div>
+
+    <!-- Results Count & Context -->
+    <div class="results-meta-bar">
+      <div id="resultsSummaryText">กำลังโหลดผลคัดกรอง...</div>
+      <div id="scannedCountText" class="mono"></div>
+    </div>
+
+    <!-- Cards Container (Primary Mobile-First Presentation) -->
+    <section id="cardsView" class="cards-grid" aria-label="รายการสินทรัพย์ Top 10"></section>
+
+    <!-- Table Container (Desktop Toggle) -->
+    <section id="tableView" class="table-wrap hidden" aria-label="ตารางผลสแกนสินทรัพย์">
+      <div class="table-scroll">
+        <table class="screener-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>สินทรัพย์</th>
+              <th class="th-right">ราคาล่าสุด</th>
+              <th class="th-right">1Y Return</th>
+              <th class="th-right">ย่อตัว 1–2M</th>
+              <th class="th-center">Sparkline 60D</th>
+              <th class="th-center">RSI / EMA200</th>
+              <th>Dip Score</th>
+              <th class="th-center">เครื่องมือ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="empty-state hidden">
+      <h3>ไม่พบสินทรัพย์ที่ตรงกับเงื่อนไขปัจจุบัน</h3>
+      <p>ลองลดเกณฑ์ 1Y Return, ขยายช่วง Pullback หรือเปิด <strong>Auto-Relax เติมครบ 10</strong> เพื่อให้ระบบแนะนำตัวที่ใกล้เคียงที่สุด</p>
+      <button id="btnEmptyReset" type="button" class="btn btn-primary">คืนค่าตัวกรองเริ่มต้น</button>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>Dip Hunter PWA • สแกนอัตโนมัติทุกวัน 06:00 น. ICT ผ่าน GitHub Actions (yfinance + Finnomena)</span>
+    <span>เพื่อการวิเคราะห์ข้อมูลเบื้องต้น ไม่ใช่คำแนะนำการลงทุน</span>
+  </footer>
+
+  <!-- ========================================================================
+       Slide-Over Detail Drawer (Full 60D Interactive Chart & Dip Score Breakdown)
+       ======================================================================== -->
+  <div id="detailOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="panel-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <h2 id="drawerTitle" class="panel-title mono">-</h2>
+            <span id="drawerBadge" class="match-badge strict">Strict Match</span>
+          </div>
+          <p id="drawerSub" class="panel-sub">-</p>
+        </div>
+        <button id="btnCloseDrawer" type="button" class="btn btn-icon btn-ghost" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <div id="drawerBody" class="panel-body"></div>
+
+      <div id="drawerFooter" class="panel-footer"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Add-to-Alert Integration Modal (Connects with stock-alert-pwa)
+       ======================================================================== -->
+  <div id="alertOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="alertModalTitle">
+    <div class="modal-box">
+      <div class="panel-header">
+        <div>
+          <h2 id="alertModalTitle" class="panel-title">🔔 เพิ่มเข้าแจ้งเตือน (Stock Alert PWA)</h2>
+          <p class="panel-sub">ส่งตรงเข้า Google Sheets / LINE OA ของโปรเจกต์ stock-alert-pwa หรือคัดลอกแผนราคา</p>
+        </div>
+        <button id="btnCloseAlertModal" type="button" class="btn btn-icon btn-ghost" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="alertSymbolInput">Ticker / Symbol (สำหรับชีต)</label>
+            <input id="alertSymbolInput" type="text" class="pro-input mono" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="alertTypeInput">กลุ่มสินทรัพย์</label>
+            <input id="alertTypeInput" type="text" class="pro-input" readonly />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="alertNameInput">ชื่อสินทรัพย์</label>
+          <input id="alertNameInput" type="text" class="pro-input" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label" for="alertBuyInput">เป้าซื้อ (Buy Target)</label>
+            <input id="alertBuyInput" type="number" step="any" class="pro-input mono" />
+            <span id="alertBuyHint" class="field-hint">แนะนำแนวรับย่อตัว</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="alertSellInput">เป้าขายทำกำไร (Sell Target)</label>
+            <input id="alertSellInput" type="number" step="any" class="pro-input mono" />
+            <span id="alertSellHint" class="field-hint">อ้างอิง High 60 วันล่าสุด</span>
+          </div>
+        </div>
+
+        <div id="alertSyncStatus" class="sync-status-box hidden"></div>
+      </div>
+
+      <div class="panel-footer" style="justify-content: space-between;">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button id="btnCopyTicker" type="button" class="btn btn-sm">📋 คัดลอก Ticker</button>
+          <button id="btnCopyTradePlan" type="button" class="btn btn-sm">📝 คัดลอกแผนราคา</button>
+        </div>
+        <button id="btnSendToSheet" type="button" class="btn btn-primary btn-sm">🚀 ส่งเข้า Google Sheet / LINE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Settings & Methodology Modal
+       ======================================================================== -->
+  <div id="settingsOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-box">
+      <div class="panel-header">
+        <div>
+          <h2 id="settingsTitle" class="panel-title">ตั้งค่า &amp; เชื่อมต่อ Stock Alert PWA</h2>
+          <p class="panel-sub">ปรับโทนสีและปลายทาง Google Apps Script สำหรับแจ้งเตือน LINE OA</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="btn btn-icon btn-ghost" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="field-group">
+          <span class="field-label">ธีมหน้าจอ (สไตล์ Portfolio Pro)</span>
+          <div class="theme-grid" id="themeGrid">
+            <button type="button" class="theme-swatch active" data-theme-pick="dark">
+              <span class="swatch-dot" style="background:#090d16;"></span>
+              <span>Dark</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-pick="navy">
+              <span class="swatch-dot" style="background:#060e1f;"></span>
+              <span>Navy</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-pick="emerald">
+              <span class="swatch-dot" style="background:#061210;"></span>
+              <span>Emerald</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-pick="light">
+              <span class="swatch-dot" style="background:#f3f6fb; border-color:#cbd5e1;"></span>
+              <span>Light</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="cfgAppsScriptUrl">Google Apps Script Web App URL (stock-alert-pwa)</label>
+          <input id="cfgAppsScriptUrl" type="url" class="pro-input mono" placeholder="https://script.google.com/macros/s/.../exec" />
+          <span class="field-hint">ใช้สำหรับส่งสินทรัพย์จากปุ่ม "เพิ่มเข้าแจ้งเตือน" ลง Google Sheet `Watchlist` โดยตรง</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="cfgAlertAppUrl">ลิงก์เว็บ Stock Alert PWA</label>
+          <input id="cfgAlertAppUrl" type="url" class="pro-input mono" placeholder="https://prawitkeng-cmyk.github.io/stock-alert-pwa/" />
+        </div>
+
+        <div id="settingsTestResult" class="sync-status-box hidden"></div>
+
+        <div class="sync-status-box">
+          <strong>เกณฑ์คำนวณ Dip Score (0–100):</strong><br />
+          • จังหวะย่อตัว 1–2M (-10% ถึง -20%): <strong>30 คะแนน</strong><br />
+          • ยืนเหนือเส้นค่าเฉลี่ย EMA 200: <strong>25 คะแนน</strong><br />
+          • ค่า RSI(14) อยู่ในโซนย่อตัว 30–50: <strong>25 คะแนน</strong><br />
+          • ความแข็งแกร่งขาขึ้นรอบ 1 ปี (&gt; +50%): <strong>20 คะแนน</strong>
+        </div>
+      </div>
+
+      <div class="panel-footer" style="justify-content: space-between;">
+        <button id="btnTestConnection" type="button" class="btn btn-sm">🔍 ทดสอบ Apps Script</button>
+        <button id="btnSaveSettings" type="button" class="btn btn-primary btn-sm">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
