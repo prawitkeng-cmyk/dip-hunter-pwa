@@ -1,37 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#090d16"/>
+    <radialGradient id="bgGlow" cx="50%" cy="52%" r="58%">
+      <stop offset="0%" stop-color="#11284d"/>
+      <stop offset="65%" stop-color="#0a1529"/>
+      <stop offset="100%" stop-color="#070e1d"/>
+    </radialGradient>
+    <linearGradient id="arrowGrad" x1="15%" y1="85%" x2="88%" y2="15%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="48%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
     </linearGradient>
-    <linearGradient id="trend" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0284c7"/>
-      <stop offset="55%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-    <linearGradient id="dip" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24"/>
-      <stop offset="100%" stop-color="#f97316"/>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="4"/>
-  <!-- Subtle reference guides -->
-  <g fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="3" stroke-dasharray="10 10">
-    <line x1="76" y1="154" x2="436" y2="154"/>
-    <line x1="76" y1="256" x2="436" y2="256"/>
-    <line x1="76" y1="358" x2="436" y2="358"/>
+  <!-- Full-bleed midnight navy backdrop -->
+  <rect width="512" height="512" fill="url(#bgGlow)"/>
+  <!-- Ascending trend with sharp dip -->
+  <path d="M108 380 L244 206 L306 278 L384 168" fill="none" stroke="url(#arrowGrad)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Arrowhead -->
+  <path d="M332 152 L408 134 L394 212 Z" fill="url(#arrowGrad)"/>
+  <!-- Golden precision targeting crosshair on dip -->
+  <g transform="translate(306 278)">
+    <circle r="48" fill="#070e1d" fill-opacity="0.72" stroke="url(#goldGrad)" stroke-width="11"/>
+    <line x1="0" y1="-64" x2="0" y2="-28" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round"/>
+    <line x1="0" y1="28" x2="0" y2="64" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round"/>
+    <line x1="-64" y1="0" x2="-28" y2="0" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round"/>
+    <line x1="28" y1="0" x2="64" y2="0" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round"/>
+    <circle r="11" fill="url(#goldGrad)"/>
   </g>
-  <!-- EMA200 ascending support curve -->
-  <path d="M84 378 Q220 338 428 242" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 14"/>
-  <!-- Main uptrend surge -->
-  <path d="M84 358 L166 286 L218 308 L314 144" fill="none" stroke="url(#trend)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Pullback dip segment -->
-  <path d="M314 144 L374 222 L428 190" fill="none" stroke="url(#dip)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- 60D Peak point -->
-  <circle cx="314" cy="144" r="14" fill="#34d399"/>
-  <!-- Target Dip entry crosshair -->
-  <circle cx="374" cy="222" r="40" fill="none" stroke="#f97316" stroke-width="6" opacity="0.38"/>
-  <circle cx="374" cy="222" r="22" fill="url(#dip)"/>
-  <circle cx="374" cy="222" r="8" fill="#090d16"/>
 </svg>

@@ -1,13 +1,16 @@
-const CACHE_NAME = 'dip-hunter-pwa-v1';
+const CACHE_NAME = 'dip-hunter-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
+  './icon.svg?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
+  './icon-maskable-512.png?v=2',
+  './apple-touch-icon.png?v=2',
+  './favicon-32.png?v=2',
   './data/screener_results.json'
 ];
 
