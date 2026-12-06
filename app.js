@@ -23,6 +23,7 @@
     maxDip: 20,
     aboveEmaOnly: false,
     rsiZoneOnly: false,
+    macdTriggerOnly: false,
     autoRelax: true,
     showAllPool: false,
     search: '',
@@ -129,6 +130,94 @@
     if (score >= 62) return 'val-sky';
     if (score >= 45) return 'val-amber';
     return 'val-rose';
+  }
+
+  function fmtMacdVal(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return '-';
+    const abs = Math.abs(num);
+    const dec = abs > 0 && abs < 0.1 ? 4 : abs < 10 ? 3 : 2;
+    const sign = num > 0 ? '+' : '';
+    return `${sign}${num.toFixed(dec)}`;
+  }
+
+  function macdStatusRank(status) {
+    switch (status) {
+      case 'bullish_cross': return 4;
+      case 'bullish_above': return 3;
+      case 'turning_up': return 2;
+      default: return 1;
+    }
+  }
+
+  function getGateInfo(item) {
+    const gate1 = typeof item.gate1_trend === 'boolean' ? item.gate1_trend : Boolean(item.above_ema200);
+    const rsi = Number(item.rsi_14);
+    const gate2 = typeof item.gate2_pullback === 'boolean'
+      ? item.gate2_pullback
+      : (Number.isFinite(rsi) && rsi >= 30 && rsi <= 50);
+    const macdStatus = item.macd_status || (item.macd_above_signal ? 'bullish_above' : 'bearish');
+    const gate3 = typeof item.gate3_trigger === 'boolean'
+      ? item.gate3_trigger
+      : (macdStatus === 'bullish_cross' || macdStatus === 'bullish_above');
+    const gatesPassed = (gate1 ? 1 : 0) + (gate2 ? 1 : 0) + (gate3 ? 1 : 0);
+    const crossDays = item.macd_cross_days_ago ?? null;
+
+    let macdShort = '⏳ ③ รอตัด';
+    let macdFull = '⏳ รอตัดขึ้น';
+    let macdPillCls = 'wait';
+    if (macdStatus === 'bullish_cross') {
+      const dayTag = crossDays === 0 ? 'วันนี้' : crossDays != null ? `${crossDays}d` : '';
+      macdShort = dayTag ? `🔥 ③ ลั่นไก (${dayTag})` : '🔥 ③ ลั่นไก!';
+      macdFull = dayTag ? `🔥 ลั่นไก (ตัดขึ้น ${dayTag})` : '🔥 ลั่นไก (ตัดขึ้น)';
+      macdPillCls = 'fire';
+    } else if (macdStatus === 'bullish_above') {
+      macdShort = '✓ ③ MACD ขึ้น';
+      macdFull = '✓ MACD > Signal';
+      macdPillCls = 'pass';
+    } else if (macdStatus === 'turning_up') {
+      macdShort = '↗ ③ จ่อตัด';
+      macdFull = '↗ จ่อตัดขึ้น';
+      macdPillCls = 'warn';
+    }
+
+    return {
+      gate1,
+      gate2,
+      gate3,
+      gatesPassed,
+      all3: gatesPassed === 3,
+      macdStatus,
+      macdShort,
+      macdFull,
+      macdPillCls,
+      crossDays
+    };
+  }
+
+  function renderMacdPill(item) {
+    const g = getGateInfo(item);
+    return `<span class="macd-pill ${escapeHtml(g.macdStatus)}">${escapeHtml(g.macdFull)}</span>`;
+  }
+
+  function renderGatesStrip(item) {
+    const g = getGateInfo(item);
+    const rsi = Number(item.rsi_14);
+    const g1Cls = g.gate1 ? 'pass' : 'fail';
+    const g1Txt = g.gate1 ? '✓ ① EMA200' : '✕ ① ใต้ EMA';
+
+    const g2Cls = g.gate2 ? 'pass' : 'warn';
+    const g2Txt = g.gate2
+      ? '✓ ② RSI โซน'
+      : (Number.isFinite(rsi) && rsi < 30 ? '⚡ ② Oversold' : `• ② RSI ${Number.isFinite(rsi) ? rsi.toFixed(0) : '-'}`);
+
+    return `
+      <div class="gates-strip" title="สูตร 3 ด่าน: ① ดูทาง EMA200 • ② รอย่อ RSI 30–50 • ③ ลั่นไก MACD (12,26,9)">
+        <span class="gate-pill ${g1Cls}">${g1Txt}</span>
+        <span class="gate-pill ${g2Cls}">${g2Txt}</span>
+        <span class="gate-pill ${g.macdPillCls}">${escapeHtml(g.macdShort)}</span>
+      </div>
+    `;
   }
 
   function tradingViewUrl(item) {
@@ -284,6 +373,7 @@
       f.maxDip === DEFAULT_FILTERS.maxDip &&
       f.aboveEmaOnly === DEFAULT_FILTERS.aboveEmaOnly &&
       f.rsiZoneOnly === DEFAULT_FILTERS.rsiZoneOnly &&
+      f.macdTriggerOnly === DEFAULT_FILTERS.macdTriggerOnly &&
       f.autoRelax === DEFAULT_FILTERS.autoRelax &&
       f.showAllPool === DEFAULT_FILTERS.showAllPool &&
       f.search.trim() === ''
@@ -312,14 +402,16 @@
       };
     }
 
-    // Apply search + optional technical constraints first
+    // Apply search + optional technical 3-gate constraints first
     const basePool = pool.filter((item) => {
       if (q) {
         const hay = `${item.ticker} ${item.display_ticker} ${item.name} ${item.sector}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
-      if (f.aboveEmaOnly && !item.above_ema200) return false;
-      if (f.rsiZoneOnly && (item.rsi_14 < 30 || item.rsi_14 > 50)) return false;
+      const g = getGateInfo(item);
+      if (f.aboveEmaOnly && !g.gate1) return false;
+      if (f.rsiZoneOnly && !g.gate2) return false;
+      if (f.macdTriggerOnly && !g.gate3) return false;
       return true;
     });
 
@@ -416,6 +508,16 @@
         if (tr !== 0) return tr;
       }
       switch (sortMode) {
+        case 'gates_desc': {
+          const ga = getGateInfo(a);
+          const gb = getGateInfo(b);
+          return (
+            (gb.all3 ? 1 : 0) - (ga.all3 ? 1 : 0) ||
+            macdStatusRank(gb.macdStatus) - macdStatusRank(ga.macdStatus) ||
+            gb.gatesPassed - ga.gatesPassed ||
+            b.dip_score - a.dip_score
+          );
+        }
         case 'return_desc':
           return b.return_1y_pct - a.return_1y_pct;
         case 'pullback_asc':
@@ -529,11 +631,86 @@
     const firstDate = dates[0] || '';
     const lastDate = dates[dates.length - 1] || '';
 
+    // Optional MACD (12, 26, 9) sub-chart synced 1:1 with the 60D price chart
+    const macdArr = Array.isArray(item.macd_60d) ? item.macd_60d : [];
+    const sigArr = Array.isArray(item.macd_signal_60d) ? item.macd_signal_60d : [];
+    const histArr = Array.isArray(item.macd_hist_60d) ? item.macd_hist_60d : [];
+    let macdSubHtml = '';
+
+    if (macdArr.length === vals.length && sigArr.length === vals.length && histArr.length === vals.length) {
+      const mh = 104;
+      const mPadT = 10;
+      const mPadB = 10;
+      const allM = [...macdArr, ...sigArr, ...histArr, 0];
+      const mMin = Math.min(...allM);
+      const mMax = Math.max(...allM);
+      const mSpan = mMax - mMin || 1;
+      const mapMY = (v) => mh - mPadB - ((v - mMin) / mSpan) * (mh - mPadT - mPadB);
+      const zeroY = mapMY(0);
+
+      const barW = Math.max(2.5, Math.min(7.5, ((w - padL - padR) / vals.length) * 0.62));
+      const histBars = histArr
+        .map((hv, i) => {
+          const cx = mapX(i);
+          const yVal = mapMY(hv);
+          const yTop = Math.min(zeroY, yVal);
+          const barH = Math.max(1, Math.abs(yVal - zeroY));
+          const prevHv = i > 0 ? histArr[i - 1] : hv;
+          const color = hv >= 0
+            ? (hv >= prevHv ? '#10b981' : '#34d399')
+            : (hv > prevHv ? '#fb7185' : '#f43f5e');
+          const opacity = hv >= 0
+            ? (hv >= prevHv ? '0.88' : '0.48')
+            : (hv > prevHv ? '0.48' : '0.85');
+          return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="1" fill="${color}" opacity="${opacity}" />`;
+        })
+        .join('');
+
+      const macdPts = macdArr.map((v, i) => `${mapX(i).toFixed(1)},${mapMY(v).toFixed(1)}`).join(' ');
+      const sigPts = sigArr.map((v, i) => `${mapX(i).toFixed(1)},${mapMY(v).toFixed(1)}`).join(' ');
+
+      // Highlight latest bullish crossover inside the 60D window if present
+      let crossMarker = '';
+      for (let i = histArr.length - 1; i >= 1; i--) {
+        if (histArr[i] > 0 && histArr[i - 1] <= 0) {
+          const cx = mapX(i);
+          const cy = mapMY(macdArr[i]);
+          crossMarker = `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="none" stroke="#34d399" stroke-width="1.8" />`;
+          break;
+        }
+      }
+
+      const g = getGateInfo(item);
+      macdSubHtml = `
+        <div class="macd-subchart-wrap">
+          <div class="chart-header-row" style="margin-bottom:0.35rem;">
+            <span style="color:var(--text-muted); font-weight:600;">ด่าน 3 • MACD (12, 26, 9)</span>
+            <span id="detailMacdReadout" class="chart-hover-readout mono">${escapeHtml(g.macdFull)}</span>
+          </div>
+          <svg id="detailMacdSvg" class="detail-macd-svg" viewBox="0 0 ${w} ${mh}" preserveAspectRatio="none">
+            <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${w - padR}" y2="${zeroY.toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
+            ${histBars}
+            <polyline fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${sigPts}" />
+            <polyline fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" points="${macdPts}" />
+            ${crossMarker}
+            <line id="macdCrosshair" x1="0" y1="${mPadT}" x2="0" y2="${mh - mPadB}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+            <circle id="macdHoverDot" cx="0" cy="0" r="3.8" fill="#38bdf8" stroke="#090d16" stroke-width="1.4" opacity="0" />
+          </svg>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>MACD</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>Signal</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>Hist (+)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f43f5e;"></span>Hist (-)</span>
+          </div>
+        </div>
+      `;
+    }
+
     return `
       <div class="chart-container">
         <div class="chart-header-row">
-          <span style="color:var(--text-muted); font-weight:600;">กราฟราคา 60 วันล่าสุด</span>
-          <span id="detailChartReadout" class="chart-hover-readout mono">แตะหรือเลื่อนบนกราฟเพื่อดูราคา</span>
+          <span style="color:var(--text-muted); font-weight:600;">กราฟราคา 60 วัน + EMA 200</span>
+          <span id="detailChartReadout" class="chart-hover-readout mono">แตะหรือเลื่อนบนกราฟเพื่อดูค่า</span>
         </div>
         <svg id="detailChartSvg" class="detail-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
           <defs>
@@ -554,6 +731,7 @@
           <text x="${padL}" y="${h - 4}" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">${escapeHtml(firstDate)}</text>
           <text x="${w - padR}" y="${h - 4}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">${escapeHtml(lastDate)}</text>
         </svg>
+        ${macdSubHtml}
       </div>
     `;
   }
@@ -565,8 +743,17 @@
     const hoverDot = document.getElementById('chartHoverDot');
     if (!svg || !readout || !crosshair || !hoverDot) return;
 
+    const macdSvg = document.getElementById('detailMacdSvg');
+    const macdReadout = document.getElementById('detailMacdReadout');
+    const macdCrosshair = document.getElementById('macdCrosshair');
+    const macdHoverDot = document.getElementById('macdHoverDot');
+
     const vals = item.sparkline_60d || [];
     const dates = item.sparkline_dates || [];
+    const macdArr = Array.isArray(item.macd_60d) ? item.macd_60d : [];
+    const sigArr = Array.isArray(item.macd_signal_60d) ? item.macd_signal_60d : [];
+    const histArr = Array.isArray(item.macd_hist_60d) ? item.macd_hist_60d : [];
+    const hasMacd = Boolean(macdSvg && macdArr.length === vals.length && sigArr.length === vals.length && histArr.length === vals.length);
     if (vals.length < 2) return;
 
     const w = 440;
@@ -583,8 +770,21 @@
     const span = maxVal - minVal || 1;
     const curSym = currencySymbol(item.currency);
 
-    const handleMove = (clientX) => {
-      const rect = svg.getBoundingClientRect();
+    let mMin = 0;
+    let mSpan = 1;
+    const mh = 104;
+    const mPadT = 10;
+    const mPadB = 10;
+    if (hasMacd) {
+      const allM = [...macdArr, ...sigArr, ...histArr, 0];
+      mMin = Math.min(...allM);
+      mSpan = Math.max(...allM) - mMin || 1;
+    }
+
+    const defaultMacdLabel = getGateInfo(item).macdFull;
+
+    const handleMove = (clientX, sourceSvg) => {
+      const rect = sourceSvg.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       const idx = Math.round(ratio * (vals.length - 1));
       const val = vals[idx];
@@ -602,17 +802,112 @@
       hoverDot.setAttribute('opacity', '1');
 
       readout.textContent = `${dtLabel} • ${curSym}${fmtPrice(val, item.decimals)} (${offHigh.toFixed(1)}% จาก High)`;
+
+      if (hasMacd && macdCrosshair && macdHoverDot && macdReadout) {
+        const mv = macdArr[idx];
+        const sv = sigArr[idx];
+        const hv = histArr[idx];
+        const my = mh - mPadB - ((mv - mMin) / mSpan) * (mh - mPadT - mPadB);
+        macdCrosshair.setAttribute('x1', x.toFixed(1));
+        macdCrosshair.setAttribute('x2', x.toFixed(1));
+        macdCrosshair.setAttribute('opacity', '0.85');
+        macdHoverDot.setAttribute('cx', x.toFixed(1));
+        macdHoverDot.setAttribute('cy', my.toFixed(1));
+        macdHoverDot.setAttribute('opacity', '1');
+        macdReadout.textContent = `M ${fmtMacdVal(mv)} / S ${fmtMacdVal(sv)} / H ${fmtMacdVal(hv)}`;
+      }
     };
 
     const handleLeave = () => {
       crosshair.setAttribute('opacity', '0');
       hoverDot.setAttribute('opacity', '0');
-      readout.textContent = 'แตะหรือเลื่อนบนกราฟเพื่อดูราคา';
+      readout.textContent = 'แตะหรือเลื่อนบนกราฟเพื่อดูค่า';
+      if (hasMacd && macdCrosshair && macdHoverDot && macdReadout) {
+        macdCrosshair.setAttribute('opacity', '0');
+        macdHoverDot.setAttribute('opacity', '0');
+        macdReadout.textContent = defaultMacdLabel;
+      }
     };
 
-    svg.addEventListener('pointermove', (e) => handleMove(e.clientX));
-    svg.addEventListener('pointerdown', (e) => handleMove(e.clientX));
-    svg.addEventListener('pointerleave', handleLeave);
+    [svg, macdSvg].filter(Boolean).forEach((el) => {
+      el.addEventListener('pointermove', (e) => handleMove(e.clientX, el));
+      el.addEventListener('pointerdown', (e) => handleMove(e.clientX, el));
+      el.addEventListener('pointerleave', handleLeave);
+    });
+  }
+
+  function renderGatesVerdict(item) {
+    const g = getGateInfo(item);
+    const curSym = currencySymbol(item.currency);
+    const rsi = Number(item.rsi_14);
+
+    const g1Icon = g.gate1 ? '✓' : '✕';
+    const g1Cls = g.gate1 ? 'pass' : 'fail';
+    const g1Desc = g.gate1
+      ? `ราคาปิด ${curSym}${fmtPrice(item.price, item.decimals)} ยืนเหนือ EMA ${item.ema_period || 200} (${fmtSignedPct(item.dist_ema200_pct, 1)}) — เทรนด์ใหญ่ขาขึ้น`
+      : `ราคาอยู่ใต้ EMA ${item.ema_period || 200} (${fmtSignedPct(item.dist_ema200_pct, 1)}) — เคล็ดลับ: เทรนด์ใหญ่ยังไม่ยืนเหนือเส้น ควรระวังหรือข้ามก่อน`;
+
+    const g2Icon = g.gate2 ? '✓' : '!';
+    const g2Cls = g.gate2 ? 'pass' : 'warn';
+    const g2Desc = g.gate2
+      ? `RSI(14) อยู่ที่ ${rsi.toFixed(1)} ในโซนพักตัวสวย (30–50) ไม่ตึงเกินไป เหมาะรอยืนยันเข้าสะสม`
+      : rsi < 30
+        ? `RSI(14) อยู่ที่ ${rsi.toFixed(1)} (Oversold ลึก < 30) — แรงขายยังหนัก ควรรอแท่งเทียน/MACD กลับตัวชัดๆ`
+        : `RSI(14) อยู่ที่ ${rsi.toFixed(1)} (> 50) — ราคาเริ่มดีดตัวขึ้นแล้ว เช็กความคุ้มค่าก่อนไล่ราคา`;
+
+    let g3Icon = '⏳';
+    let g3Cls = 'wait';
+    let g3Desc = 'MACD ยังชี้ลงใต้เส้น Signal — เคล็ดลับ: ใจร่มๆ รอเส้น MACD ตัดขึ้นก่อน กันเด้งหลอก';
+    if (g.macdStatus === 'bullish_cross') {
+      g3Icon = '🔥';
+      g3Cls = 'pass';
+      const dayTxt = g.crossDays === 0 ? 'เพิ่งตัดขึ้นวันนี้' : `ตัดขึ้นเมื่อ ${g.crossDays} วันก่อน`;
+      g3Desc = `MACD (${fmtMacdVal(item.macd_line)}) ตัดขึ้นเหนือ Signal (${fmtMacdVal(item.macd_signal)}) ${dayTxt} พร้อม Histogram กลับเป็นบวก — จังหวะไฟเขียวเข้าซื้อ!`;
+    } else if (g.macdStatus === 'bullish_above') {
+      g3Icon = '✓';
+      g3Cls = 'pass';
+      g3Desc = `MACD (${fmtMacdVal(item.macd_line)}) ยืนเหนือ Signal (${fmtMacdVal(item.macd_signal)}) แล้ว (Hist ${fmtMacdVal(item.macd_hist)}) — โมเมนตัมฝั่งซื้อคุมเกม`;
+    } else if (g.macdStatus === 'turning_up') {
+      g3Icon = '↗';
+      g3Cls = 'warn';
+      g3Desc = `MACD (${fmtMacdVal(item.macd_line)}) กำลังงัดหัวขึ้นเข้าใกล้ Signal (${fmtMacdVal(item.macd_signal)}) แรงขายเริ่มแผ่ว — เฝ้าจับตาใกล้จุดลั่นไก`;
+    }
+
+    const summaryBadge = g.all3
+      ? `<span class="all-gates-tag">🎯 ครบ 3 ด่าน</span>`
+      : `<span class="macd-pill ${escapeHtml(g.macdStatus)}">ผ่าน ${g.gatesPassed} / 3 ด่าน</span>`;
+
+    return `
+      <div class="gates-verdict-box">
+        <div class="gates-verdict-head">
+          <strong style="font-size:0.84rem;">เช็กลิสต์สูตร 3 ด่าน (ดูทาง • รอย่อ • ลั่นไก)</strong>
+          ${summaryBadge}
+        </div>
+        <div class="gate-check-list">
+          <div class="gate-check-row">
+            <span class="gate-check-badge ${g1Cls}">${g1Icon}</span>
+            <div class="gate-check-content">
+              <div class="gate-check-title">ด่าน 1 • ดูทาง (EMA 200)</div>
+              <div class="gate-check-desc">${g1Desc}</div>
+            </div>
+          </div>
+          <div class="gate-check-row">
+            <span class="gate-check-badge ${g2Cls}">${g2Icon}</span>
+            <div class="gate-check-content">
+              <div class="gate-check-title">ด่าน 2 • รอย่อ (RSI 14 โซน 30–50)</div>
+              <div class="gate-check-desc">${g2Desc}</div>
+            </div>
+          </div>
+          <div class="gate-check-row">
+            <span class="gate-check-badge ${g3Cls}">${g3Icon}</span>
+            <div class="gate-check-content">
+              <div class="gate-check-title">ด่าน 3 • ลั่นไก (MACD 12, 26, 9)</div>
+              <div class="gate-check-desc">${g3Desc}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // =========================================================================
@@ -635,6 +930,7 @@
     const scoreBarCls = scoreTierClass(item.dip_score);
     const scoreTxtCls = scoreColorClass(item.dip_score);
     const showRallySub = item.rally_1y_pct > item.return_1y_pct + 5;
+    const g = getGateInfo(item);
 
     const chartBtnHtml =
       item.category === 'thai_funds' && item.finnomena_url
@@ -646,7 +942,7 @@
            </a>`;
 
     return `
-      <article class="asset-card" data-ticker="${escapeHtml(item.ticker)}">
+      <article class="asset-card ${g.all3 ? 'gates-all-pass' : ''}" data-ticker="${escapeHtml(item.ticker)}">
         <div class="card-clickable" data-action="open-detail" data-ticker="${escapeHtml(item.ticker)}">
           <!-- Header -->
           <div class="card-head">
@@ -701,10 +997,18 @@
             </div>
           </div>
 
+          <!-- 3-Gate Signal Strip (EMA200 + RSI + MACD) -->
+          <div style="margin-top:0.65rem;">
+            ${renderGatesStrip(item)}
+          </div>
+
           <!-- Dip Score Bar -->
-          <div class="score-section" style="margin-top:0.72rem;">
+          <div class="score-section" style="margin-top:0.68rem;">
             <div class="score-header">
-              <span class="score-title">Dip Score</span>
+              <span class="score-title">
+                <span>Dip Score</span>
+                ${g.all3 ? '<span class="all-gates-tag">🎯 ครบ 3 ด่าน</span>' : ''}
+              </span>
               <span class="score-num mono ${scoreTxtCls}">${item.dip_score}<span class="score-denom"> / 100</span></span>
             </div>
             <div class="score-track">
@@ -731,6 +1035,7 @@
     const emaArrow = item.above_ema200 ? '▲' : '▼';
     const scoreBarCls = scoreTierClass(item.dip_score);
     const scoreTxtCls = scoreColorClass(item.dip_score);
+    const g = getGateInfo(item);
 
     const chartHref = item.category === 'thai_funds' && item.finnomena_url ? item.finnomena_url : tradingViewUrl(item);
     const chartTitle = item.category === 'thai_funds' ? 'ดูข้อมูล Finnomena' : 'ดูกราฟ TradingView';
@@ -742,6 +1047,7 @@
           <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
             <strong class="mono">${escapeHtml(item.display_ticker || item.ticker)}</strong>
             ${renderMatchBadge(item)}
+            ${g.all3 ? '<span class="all-gates-tag">🎯 3/3</span>' : ''}
           </div>
           <div class="asset-name" style="max-width:240px;" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
         </td>
@@ -763,6 +1069,10 @@
         <td class="td-center mono">
           <div style="font-weight:600;">RSI ${Number(item.rsi_14).toFixed(1)}</div>
           <div class="ema-pill ${emaCls}" style="justify-content:center;">${emaArrow} ${fmtSignedPct(item.dist_ema200_pct, 1)}</div>
+        </td>
+        <td class="td-center card-clickable" data-action="open-detail" data-ticker="${escapeHtml(item.ticker)}">
+          <div>${renderMacdPill(item)}</div>
+          <div class="metric-sub mono" style="margin-top:0.18rem;">H ${fmtMacdVal(item.macd_hist)}</div>
         </td>
         <td class="table-score-cell">
           <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.22rem;">
@@ -788,14 +1098,26 @@
     const cat = state.data.categories[state.activeCategory];
     const { items, relaxedNote } = computeFilteredItems();
 
-    // Update KPI tiles for current displayed view
+    // Update KPI tiles for current displayed view (3-Gate Summary)
     const avgScore = items.length ? Math.round(items.reduce((s, x) => s + x.dip_score, 0) / items.length) : 0;
-    const aboveEma = items.filter((x) => x.above_ema200).length;
-    const rsiOk = items.filter((x) => x.rsi_14 >= 30 && x.rsi_14 <= 50).length;
+    const gatesArr = items.map((x) => getGateInfo(x));
+    const aboveEma = gatesArr.filter((g) => g.gate1).length;
+    const rsiOk = gatesArr.filter((g) => g.gate2).length;
+    const macdOk = gatesArr.filter((g) => g.gate3).length;
+    const all3Count = gatesArr.filter((g) => g.all3).length;
 
-    document.getElementById('kpiAvgScore').textContent = items.length ? `${avgScore} / 100` : '-';
+    const avgEl = document.getElementById('kpiAvgScore');
+    if (avgEl) avgEl.textContent = items.length ? `${avgScore}/100` : '-';
     document.getElementById('kpiAboveEma').textContent = items.length ? `${aboveEma} / ${items.length}` : '-';
     document.getElementById('kpiRsiZone').textContent = items.length ? `${rsiOk} / ${items.length}` : '-';
+    const kpiMacdEl = document.getElementById('kpiMacdTrigger');
+    const kpiMacdSubEl = document.getElementById('kpiMacdSub');
+    if (kpiMacdEl) kpiMacdEl.textContent = items.length ? `${macdOk} / ${items.length}` : '-';
+    if (kpiMacdSubEl) {
+      kpiMacdSubEl.textContent = items.length
+        ? `ตัดขึ้น / เหนือ Signal • ครบ 3 ด่าน ${all3Count} ตัว`
+        : 'ตัดขึ้น / เหนือ Signal • ครบ 3 ด่าน -';
+    }
 
     // Relaxed Filter / Near Miss Banner
     const noticeBanner = document.getElementById('relaxNoticeBanner');
@@ -878,16 +1200,33 @@
     badgeEl.textContent = item.match_label || 'Candidate';
     subEl.textContent = `${item.name} • ${item.sector}`;
 
-    const bd = item.score_breakdown || { pullback: 0, ema200: 0, rsi: 0, momentum_1y: 0 };
-    const breakdownRows = [
-      { label: 'จังหวะย่อตัว 1–2M (Pullback -10%..-20%)', val: bd.pullback, max: 30, cls: 'tier-good' },
-      { label: 'โครงสร้างขาขึ้นระยะยาว (EMA 200)', val: bd.ema200, max: 25, cls: 'tier-high' },
-      { label: 'โมเมนตัม RSI(14) โซน 30–50', val: bd.rsi, max: 25, cls: 'tier-mid' },
-      { label: 'พลังเทรนด์ 1 ปี (1Y Uptrend)', val: bd.momentum_1y, max: 20, cls: 'tier-high' }
-    ];
+    const bd = item.score_breakdown || { pullback: 0, ema200: 0, rsi: 0, macd: 0, momentum_1y: 0 };
+    const hasMacdScore = typeof bd.macd === 'number';
+    const breakdownRows = hasMacdScore
+      ? [
+          { label: 'จังหวะย่อตัว 1–2M (Pullback -10%..-20%)', val: bd.pullback, max: 25, cls: 'tier-good' },
+          { label: 'ด่าน 1 • ดูทาง (ยืนเหนือ EMA 200)', val: bd.ema200, max: 20, cls: 'tier-high' },
+          { label: 'ด่าน 2 • รอย่อ (RSI 14 โซน 30–50)', val: bd.rsi, max: 20, cls: 'tier-mid' },
+          { label: 'ด่าน 3 • ลั่นไก (MACD 12, 26, 9)', val: bd.macd, max: 20, cls: 'tier-good' },
+          { label: 'พลังเทรนด์ 1 ปี (1Y Uptrend)', val: bd.momentum_1y, max: 15, cls: 'tier-high' }
+        ]
+      : [
+          { label: 'จังหวะย่อตัว 1–2M (Pullback -10%..-20%)', val: bd.pullback, max: 30, cls: 'tier-good' },
+          { label: 'โครงสร้างขาขึ้นระยะยาว (EMA 200)', val: bd.ema200, max: 25, cls: 'tier-high' },
+          { label: 'โมเมนตัม RSI(14) โซน 30–50', val: bd.rsi, max: 25, cls: 'tier-mid' },
+          { label: 'พลังเทรนด์ 1 ปี (1Y Uptrend)', val: bd.momentum_1y, max: 20, cls: 'tier-high' }
+        ];
+
+    const g = getGateInfo(item);
+    const stopLossVal = Number.isFinite(Number(item.suggested_stop_loss))
+      ? item.suggested_stop_loss
+      : Number((item.suggested_buy * 0.94).toFixed(item.decimals));
+    const stopDistPct = item.price > 0 ? ((stopLossVal - item.price) / item.price) * 100 : 0;
 
     bodyEl.innerHTML = `
       ${renderDetailChart(item)}
+
+      ${renderGatesVerdict(item)}
 
       <div>
         <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.5rem;">
@@ -914,7 +1253,7 @@
       </div>
 
       <div>
-        <strong style="font-size:0.86rem; display:block; margin-bottom:0.5rem;">ระดับราคาและตัวชี้วัดสำคัญ</strong>
+        <strong style="font-size:0.86rem; display:block; margin-bottom:0.5rem;">ระดับราคาและแผนเทรดสำคัญ</strong>
         <div class="levels-grid">
           <div class="level-row">
             <div class="level-label">1Y Return / Low→Peak</div>
@@ -937,8 +1276,8 @@
             <div class="level-val mono">${Number(item.rsi_14).toFixed(1)} <span style="font-size:0.72rem; color:var(--text-muted);">${item.rsi_14 >= 30 && item.rsi_14 <= 50 ? 'โซนสวย' : item.rsi_14 < 30 ? 'Oversold' : 'ฟื้นตัว'}</span></div>
           </div>
           <div class="level-row">
-            <div class="level-label">กรอบ 52 สัปดาห์</div>
-            <div class="level-val mono" style="font-size:0.8rem;">${escapeHtml(curSym)}${fmtPrice(item.low_52w, item.decimals)} – ${fmtPrice(item.high_52w, item.decimals)}</div>
+            <div class="level-label">MACD / Signal (Hist)</div>
+            <div class="level-val mono" style="font-size:0.8rem;">${fmtMacdVal(item.macd_line)} / ${fmtMacdVal(item.macd_signal)} <span style="font-size:0.7rem; color:${item.macd_hist >= 0 ? 'var(--emerald-bright)' : 'var(--rose-bright)'};">(${fmtMacdVal(item.macd_hist)})</span></div>
           </div>
           <div class="level-row">
             <div class="level-label">แนวรับแนะนำ (Buy Alert)</div>
@@ -947,6 +1286,14 @@
           <div class="level-row">
             <div class="level-label">เป้ารีบาวด์ (Sell Alert)</div>
             <div class="level-val mono val-sky">${escapeHtml(curSym)}${fmtPrice(item.suggested_sell, item.decimals)}</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Stop Loss แนะนำ (${fmtSignedPct(stopDistPct, 1)})</div>
+            <div class="level-val mono val-rose">${escapeHtml(curSym)}${fmtPrice(stopLossVal, item.decimals)}</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">กรอบ 52 สัปดาห์</div>
+            <div class="level-val mono" style="font-size:0.78rem;">${escapeHtml(curSym)}${fmtPrice(item.low_52w, item.decimals)} – ${fmtPrice(item.high_52w, item.decimals)}</div>
           </div>
         </div>
       </div>
@@ -972,6 +1319,7 @@
       openAlertModal(item.ticker);
     });
 
+    bodyEl.scrollTop = 0;
     bindDetailChartScrub(item);
     openOverlay('detailOverlay');
   }
@@ -982,6 +1330,11 @@
     state.alertItem = item;
 
     const curSym = currencySymbol(item.currency);
+    const g = getGateInfo(item);
+    const stopLossVal = Number.isFinite(Number(item.suggested_stop_loss))
+      ? item.suggested_stop_loss
+      : Number((item.suggested_buy * 0.94).toFixed(item.decimals));
+
     document.getElementById('alertSymbolInput').value = item.alert_symbol || item.ticker;
     document.getElementById('alertTypeInput').value = item.alert_type || 'หุ้นนอก';
     document.getElementById('alertNameInput').value = item.name || item.ticker;
@@ -989,6 +1342,16 @@
     document.getElementById('alertSellInput').value = item.suggested_sell;
     document.getElementById('alertBuyHint').textContent = `ราคาปัจจุบัน ${curSym}${fmtPrice(item.price, item.decimals)} • EMA200 ${curSym}${fmtPrice(item.ema_200, item.decimals)}`;
     document.getElementById('alertSellHint').textContent = `High 60D ${curSym}${fmtPrice(item.high_60d, item.decimals)} (Upside ${fmtSignedPct(((item.suggested_sell - item.price) / item.price) * 100, 1)})`;
+
+    const slEl = document.getElementById('alertStopLossVal');
+    const macdSumEl = document.getElementById('alertMacdSummary');
+    if (slEl) {
+      const slPct = item.price > 0 ? ((stopLossVal - item.price) / item.price) * 100 : 0;
+      slEl.textContent = `${curSym}${fmtPrice(stopLossVal, item.decimals)} (${fmtSignedPct(slPct, 1)} จากราคาปัจจุบัน)`;
+    }
+    if (macdSumEl) {
+      macdSumEl.textContent = `สูตร 3 ด่าน: ผ่าน ${g.gatesPassed}/3 • ด่าน 3 MACD: ${g.macdFull}`;
+    }
 
     const statusBox = document.getElementById('alertSyncStatus');
     statusBox.className = 'sync-status-box hidden';
@@ -1107,6 +1470,13 @@
     chipAuto.classList.toggle('active-amber', f.autoRelax);
     chipAuto.setAttribute('aria-pressed', String(f.autoRelax));
 
+    const all3Active = f.aboveEmaOnly && f.rsiZoneOnly && f.macdTriggerOnly;
+    const chipAll3 = document.getElementById('chipAll3Gates');
+    if (chipAll3) {
+      chipAll3.classList.toggle('active-emerald', all3Active);
+      chipAll3.setAttribute('aria-pressed', String(all3Active));
+    }
+
     const chipEma = document.getElementById('chipAboveEma');
     chipEma.classList.toggle('active-emerald', f.aboveEmaOnly);
     chipEma.setAttribute('aria-pressed', String(f.aboveEmaOnly));
@@ -1114,6 +1484,12 @@
     const chipRsi = document.getElementById('chipRsiZone');
     chipRsi.classList.toggle('active', f.rsiZoneOnly);
     chipRsi.setAttribute('aria-pressed', String(f.rsiZoneOnly));
+
+    const chipMacd = document.getElementById('chipMacdTrigger');
+    if (chipMacd) {
+      chipMacd.classList.toggle('active', f.macdTriggerOnly);
+      chipMacd.setAttribute('aria-pressed', String(f.macdTriggerOnly));
+    }
 
     const chipPool = document.getElementById('chipShowAllPool');
     chipPool.classList.toggle('active', f.showAllPool);
@@ -1232,6 +1608,17 @@
       syncFilterControlsUI();
       renderCurrentView();
     });
+    const chipAll3El = document.getElementById('chipAll3Gates');
+    if (chipAll3El) {
+      chipAll3El.addEventListener('click', () => {
+        const turnOn = !(state.filters.aboveEmaOnly && state.filters.rsiZoneOnly && state.filters.macdTriggerOnly);
+        state.filters.aboveEmaOnly = turnOn;
+        state.filters.rsiZoneOnly = turnOn;
+        state.filters.macdTriggerOnly = turnOn;
+        syncFilterControlsUI();
+        renderCurrentView();
+      });
+    }
     document.getElementById('chipAboveEma').addEventListener('click', () => {
       state.filters.aboveEmaOnly = !state.filters.aboveEmaOnly;
       syncFilterControlsUI();
@@ -1242,6 +1629,14 @@
       syncFilterControlsUI();
       renderCurrentView();
     });
+    const chipMacdEl = document.getElementById('chipMacdTrigger');
+    if (chipMacdEl) {
+      chipMacdEl.addEventListener('click', () => {
+        state.filters.macdTriggerOnly = !state.filters.macdTriggerOnly;
+        syncFilterControlsUI();
+        renderCurrentView();
+      });
+    }
     document.getElementById('chipShowAllPool').addEventListener('click', () => {
       state.filters.showAllPool = !state.filters.showAllPool;
       syncFilterControlsUI();
@@ -1292,11 +1687,15 @@
       const buy = document.getElementById('alertBuyInput').value;
       const sell = document.getElementById('alertSellInput').value;
       const curSym = currencySymbol(item.currency);
+      const g = getGateInfo(item);
+      const stopLossVal = Number.isFinite(Number(item.suggested_stop_loss))
+        ? item.suggested_stop_loss
+        : Number((item.suggested_buy * 0.94).toFixed(item.decimals));
       const text =
-        `[Dip Hunter] ${sym} (${item.name})\n` +
+        `[Dip Hunter • สูตร 3 ด่าน] ${sym} (${item.name})\n` +
         `ราคาปัจจุบัน: ${curSym}${fmtPrice(item.price, item.decimals)} | 1Y: ${fmtSignedPct(item.return_1y_pct, 1)} | ย่อ 1-2M: ${fmtSignedPct(item.pullback_pct, 1)}\n` +
-        `Dip Score: ${item.dip_score}/100 | RSI(14): ${item.rsi_14} | EMA200: ${curSym}${fmtPrice(item.ema_200, item.decimals)}\n` +
-        `เป้าซื้อ: ${curSym}${buy} | เป้าขาย: ${curSym}${sell}`;
+        `Dip Score: ${item.dip_score}/100 | ผ่าน ${g.gatesPassed}/3 ด่าน | EMA200: ${curSym}${fmtPrice(item.ema_200, item.decimals)} | RSI(14): ${item.rsi_14} | MACD: ${g.macdFull}\n` +
+        `เป้าซื้อ: ${curSym}${buy} | เป้าขาย: ${curSym}${sell} | Stop Loss: ${curSym}${fmtPrice(stopLossVal, item.decimals)}`;
       copyText(text, 'คัดลอกแผนราคาเรียบร้อยแล้ว');
     });
 

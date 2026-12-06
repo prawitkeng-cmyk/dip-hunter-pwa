@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -75,8 +75,8 @@
 
   <main class="main-container">
 
-    <!-- Executive KPI Strip -->
-    <section class="kpi-grid" aria-label="ภาพรวมผลสแกน">
+    <!-- Executive KPI Strip (3-Gate Summary) -->
+    <section class="kpi-grid" aria-label="ภาพรวมผลสแกนสูตร 3 ด่าน">
       <div class="kpi-card">
         <div class="kpi-label">
           <span>Strict Match (4 หมวด)</span>
@@ -88,29 +88,29 @@
 
       <div class="kpi-card">
         <div class="kpi-label">
-          <span>Avg Dip Score (หมวดนี้)</span>
-          <span class="val-sky">★</span>
-        </div>
-        <div id="kpiAvgScore" class="kpi-value mono val-sky">-</div>
-        <div id="kpiAvgScoreSub" class="kpi-sub">คะแนนเฉลี่ย Top 10 ปัจจุบัน</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>ยืนเหนือ EMA 200</span>
+          <span>ด่าน 1 • เหนือ EMA 200</span>
           <span class="val-emerald">▲</span>
         </div>
         <div id="kpiAboveEma" class="kpi-value mono">-</div>
-        <div class="kpi-sub">โครงสร้างขาขึ้นระยะยาวยังแกร่ง</div>
+        <div id="kpiAboveEmaSub" class="kpi-sub">ขาขึ้นระยะยาว • Avg Score <span id="kpiAvgScore" class="mono">-</span></div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">
-          <span>RSI โซนเก็บของ (30–50)</span>
+          <span>ด่าน 2 • RSI โซน 30–50</span>
           <span class="val-orange">◎</span>
         </div>
         <div id="kpiRsiZone" class="kpi-value mono val-orange">-</div>
-        <div class="kpi-sub">ย่อตัวสวย ไม่เสียทรง</div>
+        <div class="kpi-sub">รอย่อโซนสวย ไม่เสียทรง</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>ด่าน 3 • MACD ลั่นไก</span>
+          <span class="val-sky">⚡</span>
+        </div>
+        <div id="kpiMacdTrigger" class="kpi-value mono val-sky">-</div>
+        <div id="kpiMacdSub" class="kpi-sub">ตัดขึ้น / เหนือ Signal • ครบ 3 ด่าน -</div>
       </div>
     </section>
 
@@ -165,6 +165,7 @@
 
         <select id="sortSelect" class="pro-input sort-select" aria-label="เรียงลำดับ">
           <option value="score_desc">เรียง: Dip Score สูง → ต่ำ</option>
+          <option value="gates_desc">เรียง: สูตร 3 ด่าน (ลั่นไกก่อน)</option>
           <option value="return_desc">เรียง: กำไร 1 ปี สูง → ต่ำ</option>
           <option value="pullback_asc">เรียง: ย่อตัวลึกสุด</option>
           <option value="rsi_asc">เรียง: RSI ต่ำ → สูง</option>
@@ -217,11 +218,17 @@
             <button id="chipAutoRelax" type="button" class="toggle-chip active-amber" aria-pressed="true" title="หากตัวผ่านเกณฑ์หลักไม่ครบ 10 ตัว ให้ลดเกณฑ์อัตโนมัติพร้อมติดป้าย Relaxed Filter">
               <span>⚡ Auto-Relax เติมครบ 10</span>
             </button>
-            <button id="chipAboveEma" type="button" class="toggle-chip" aria-pressed="false" title="แสดงเฉพาะตัวที่ราคาปัจจุบันอยู่เหนือ EMA 200">
-              <span>▲ เหนือ EMA 200 เท่านั้น</span>
+            <button id="chipAll3Gates" type="button" class="toggle-chip" aria-pressed="false" title="กรองเฉพาะตัวที่ผ่านครบทั้ง 3 ด่าน: เหนือ EMA 200 + RSI 30–50 + MACD ตัดขึ้นเหนือ Signal">
+              <span>🎯 ครบ 3 ด่าน</span>
             </button>
-            <button id="chipRsiZone" type="button" class="toggle-chip" aria-pressed="false" title="แสดงเฉพาะตัวที่ RSI(14) อยู่ในช่วง 30 ถึง 50">
-              <span>◎ RSI 30–50</span>
+            <button id="chipAboveEma" type="button" class="toggle-chip" aria-pressed="false" title="ด่าน 1 (ดูทาง): แสดงเฉพาะตัวที่ราคาปัจจุบันอยู่เหนือ EMA 200">
+              <span>① เหนือ EMA 200</span>
+            </button>
+            <button id="chipRsiZone" type="button" class="toggle-chip" aria-pressed="false" title="ด่าน 2 (รอย่อ): แสดงเฉพาะตัวที่ RSI(14) อยู่ในช่วง 30 ถึง 50">
+              <span>② RSI 30–50</span>
+            </button>
+            <button id="chipMacdTrigger" type="button" class="toggle-chip" aria-pressed="false" title="ด่าน 3 (ลั่นไก): แสดงเฉพาะตัวที่เส้น MACD ตัดขึ้นอยู่เหนือเส้น Signal แล้ว">
+              <span>③ MACD ลั่นไก</span>
             </button>
             <button id="chipShowAllPool" type="button" class="toggle-chip" aria-pressed="false" title="ขยายจาก Top 10 เป็นดูทั้งหมดที่สแกนมาในหมวดนี้">
               <span>ดู Pool ทั้งหมด</span>
@@ -259,7 +266,8 @@
               <th class="th-right">1Y Return</th>
               <th class="th-right">ย่อตัว 1–2M</th>
               <th class="th-center">Sparkline 60D</th>
-              <th class="th-center">RSI / EMA200</th>
+              <th class="th-center">ด่าน 1–2 (EMA / RSI)</th>
+              <th class="th-center">ด่าน 3 (MACD)</th>
               <th>Dip Score</th>
               <th class="th-center">เครื่องมือ</th>
             </tr>
@@ -348,6 +356,11 @@
           </div>
         </div>
 
+        <div id="alertStopLossBox" class="sync-status-box">
+          🛡️ <strong>Stop Loss แนะนำ:</strong> <span id="alertStopLossVal" class="mono val-rose">-</span>
+          <span id="alertMacdSummary" style="color:var(--text-muted); display:block; margin-top:0.2rem; font-size:0.74rem;">-</span>
+        </div>
+
         <div id="alertSyncStatus" class="sync-status-box hidden"></div>
       </div>
 
@@ -411,11 +424,12 @@
         <div id="settingsTestResult" class="sync-status-box hidden"></div>
 
         <div class="sync-status-box">
-          <strong>เกณฑ์คำนวณ Dip Score (0–100):</strong><br />
-          • จังหวะย่อตัว 1–2M (-10% ถึง -20%): <strong>30 คะแนน</strong><br />
-          • ยืนเหนือเส้นค่าเฉลี่ย EMA 200: <strong>25 คะแนน</strong><br />
-          • ค่า RSI(14) อยู่ในโซนย่อตัว 30–50: <strong>25 คะแนน</strong><br />
-          • ความแข็งแกร่งขาขึ้นรอบ 1 ปี (&gt; +50%): <strong>20 คะแนน</strong>
+          <strong>สูตร 3 ด่าน + Dip Score (0–100):</strong><br />
+          • จังหวะย่อตัว 1–2M (-10% ถึง -20%): <strong>25 คะแนน</strong><br />
+          • ด่าน 1 ดูทาง (ยืนเหนือ EMA 200): <strong>20 คะแนน</strong><br />
+          • ด่าน 2 รอย่อ (RSI 14 โซน 30–50): <strong>20 คะแนน</strong><br />
+          • ด่าน 3 ลั่นไก (MACD 12,26,9 ตัดขึ้น / งัดกลับ): <strong>20 คะแนน</strong><br />
+          • พลังขาขึ้นรอบ 1 ปี (&gt; +50%): <strong>15 คะแนน</strong>
         </div>
       </div>
 
@@ -429,6 +443,6 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

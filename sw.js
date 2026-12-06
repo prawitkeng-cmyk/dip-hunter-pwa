@@ -1,10 +1,10 @@
-const CACHE_NAME = 'dip-hunter-pwa-v2';
+const CACHE_NAME = 'dip-hunter-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './manifest.json',
+  './styles.css?v=3',
+  './app.js?v=3',
+  './manifest.json?v=2',
   './icon.svg?v=2',
   './icon-192.png?v=2',
   './icon-512.png?v=2',

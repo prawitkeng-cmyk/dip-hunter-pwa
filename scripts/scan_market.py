@@ -8,7 +8,8 @@ Scans 4 market universes:
   4. Thai Mutual Funds via Finnomena v2 Public API (+ optional SEC Thailand Open API)
 
 Computes 1Y return, 1Y low-to-peak rally, 30-60D pullback from peak, EMA 200,
-Wilder's RSI(14), Dip Score (0-100), and 60-day sparklines, then selects Top 10
+Wilder's RSI(14), MACD (12, 26, 9), 3-Gate checklist (ดูทาง • รอย่อ • ลั่นไก),
+Dip Score (0-100), and 60-day price + MACD sparklines, then selects Top 10
 per category (with progressive Relaxed Filter fallback) plus a candidate pool
 for real-time frontend filtering, writing `data/screener_results.json`.
 """
@@ -200,106 +201,211 @@ def calculate_rsi(closes: pd.Series, period: int = 14) -> float:
     return float(100.0 - (100.0 / (1.0 + rs)))
 
 
+def calculate_macd(
+    closes: pd.Series,
+    fast: int = 12,
+    slow: int = 26,
+    signal: int = 9,
+) -> dict[str, Any]:
+    """Compute MACD (12, 26, 9) line, signal line, histogram, and Gate 3 trigger status."""
+    if len(closes) < slow + signal:
+        zeros = pd.Series([0.0] * len(closes), index=closes.index, dtype=float)
+        return {
+            "macd_series": zeros,
+            "signal_series": zeros,
+            "hist_series": zeros,
+            "macd_line": 0.0,
+            "macd_signal": 0.0,
+            "macd_hist": 0.0,
+            "macd_above_signal": False,
+            "macd_hist_rising": False,
+            "macd_fresh_cross": False,
+            "macd_cross_days_ago": None,
+            "macd_status": "bearish",
+            "macd_label_th": "รอตัดขึ้น",
+        }
+
+    ema_fast = closes.ewm(span=fast, adjust=False).mean()
+    ema_slow = closes.ewm(span=slow, adjust=False).mean()
+    macd_s = ema_fast - ema_slow
+    sig_s = macd_s.ewm(span=signal, adjust=False).mean()
+    hist_s = macd_s - sig_s
+
+    curr_macd = float(macd_s.iloc[-1])
+    prev_macd = float(macd_s.iloc[-2]) if len(macd_s) >= 2 else curr_macd
+    curr_sig = float(sig_s.iloc[-1])
+    curr_hist = float(hist_s.iloc[-1])
+    prev_hist = float(hist_s.iloc[-2]) if len(hist_s) >= 2 else curr_hist
+    prev2_hist = float(hist_s.iloc[-3]) if len(hist_s) >= 3 else prev_hist
+
+    above_signal = curr_hist > 0.0
+    macd_rising = curr_macd > prev_macd
+    hist_rising = (curr_hist > prev_hist) and (above_signal or macd_rising)
+    hist_turning_up = (
+        (not above_signal)
+        and macd_rising
+        and (curr_hist > prev_hist)
+        and (prev_hist > prev2_hist)
+    )
+
+    # Detect fresh bullish crossover (histogram crossed from <= 0 to > 0 within last 3 bars)
+    cross_days_ago: int | None = None
+    if above_signal:
+        max_lookback = min(3, len(hist_s) - 1)
+        for offset in range(max_lookback):
+            bar_idx = -1 - offset
+            prev_idx = bar_idx - 1
+            if float(hist_s.iloc[bar_idx]) > 0.0 and float(hist_s.iloc[prev_idx]) <= 0.0:
+                prior_start = max(-len(hist_s), prev_idx - 2)
+                if any(float(hist_s.iloc[k]) < 0.0 for k in range(prior_start, prev_idx + 1)):
+                    cross_days_ago = offset
+                    break
+
+    fresh_cross = cross_days_ago is not None
+
+    if fresh_cross:
+        status = "bullish_cross"
+        label_th = "ลั่นไก (ตัดขึ้น)"
+    elif above_signal:
+        status = "bullish_above"
+        label_th = "MACD > Signal"
+    elif hist_turning_up:
+        status = "turning_up"
+        label_th = "จ่อตัดขึ้น"
+    else:
+        status = "bearish"
+        label_th = "รอตัดขึ้น"
+
+    return {
+        "macd_series": macd_s,
+        "signal_series": sig_s,
+        "hist_series": hist_s,
+        "macd_line": curr_macd,
+        "macd_signal": curr_sig,
+        "macd_hist": curr_hist,
+        "macd_above_signal": bool(above_signal),
+        "macd_hist_rising": bool(hist_rising),
+        "macd_fresh_cross": bool(fresh_cross),
+        "macd_cross_days_ago": cross_days_ago,
+        "macd_status": status,
+        "macd_label_th": label_th,
+    }
+
+
 def calculate_dip_score(
     return_1y_pct: float,
     effective_1y_pct: float,
     pullback_pct: float,
     dist_ema200_pct: float,
     rsi_14: float,
+    macd_status: str = "bearish",
+    macd_hist_rising: bool = False,
 ) -> tuple[int, dict[str, float]]:
-    """Compute Dip Score (0-100) + transparent 4-factor breakdown.
+    """Compute Dip Score (0-100) + transparent 5-factor breakdown (3-Gate + Pullback + 1Y).
 
     Factors:
-      1. Pullback Sweet Spot (0-30): peaks inside -12% to -17% (core window -10% to -20%)
-      2. EMA 200 Trend Integrity (0-25): rewards price holding above EMA 200 near support
-      3. RSI(14) Pullback Zone (0-25): peaks in 34-46 (healthy pullback zone 30-50)
-      4. 1Y Momentum Strength (0-20): rewards strong 1Y uptrend (+50% and above)
+      1. Pullback Sweet Spot (0-25): peaks inside -12% to -17% (core window -10% to -20%)
+      2. Gate 1 — EMA 200 Integrity (0-20): rewards price holding above EMA 200 near support
+      3. Gate 2 — RSI(14) Pullback Zone (0-20): peaks in 35-45 (healthy pullback zone 30-50)
+      4. Gate 3 — MACD (12,26,9) Trigger (0-20): rewards fresh bullish cross / turning up
+      5. 1Y Momentum Strength (0-15): rewards strong 1Y uptrend (+50% and above)
     """
-    # 1. Pullback Score (0..30)
+    # 1. Pullback Score (0..25)
     pb = pullback_pct  # negative number, e.g. -14.5
     if -17.0 <= pb <= -12.0:
-        pb_score = 30.0
+        pb_score = 25.0
     elif -20.0 <= pb < -17.0:
-        # -17 -> 30, -20 -> 26
-        pb_score = 26.0 + ((pb + 20.0) / 3.0) * 4.0
+        pb_score = 21.5 + ((pb + 20.0) / 3.0) * 3.5
     elif -12.0 < pb <= -10.0:
-        # -12 -> 30, -10 -> 26
-        pb_score = 26.0 + ((-10.0 - pb) / 2.0) * 4.0
+        pb_score = 21.5 + ((-10.0 - pb) / 2.0) * 3.5
     elif -25.0 <= pb < -20.0:
-        # -20 -> 24, -25 -> 12
-        pb_score = 12.0 + ((pb + 25.0) / 5.0) * 12.0
+        pb_score = 10.0 + ((pb + 25.0) / 5.0) * 10.0
     elif -10.0 < pb <= -5.0:
-        # -10 -> 24, -5 -> 10
-        pb_score = 10.0 + ((-5.0 - pb) / 5.0) * 14.0
+        pb_score = 8.0 + ((-5.0 - pb) / 5.0) * 12.0
     elif -32.0 <= pb < -25.0:
-        pb_score = max(2.0, ((pb + 32.0) / 7.0) * 10.0)
+        pb_score = max(1.5, ((pb + 32.0) / 7.0) * 8.5)
     elif -5.0 < pb <= 0.0:
-        pb_score = max(0.0, (-pb / 5.0) * 8.0)
+        pb_score = max(0.0, (-pb / 5.0) * 6.5)
     else:
         pb_score = 0.0
 
-    # 2. EMA 200 Score (0..25)
+    # 2. Gate 1 — EMA 200 Score (0..20)
     d = dist_ema200_pct
     if 2.0 <= d <= 20.0:
-        ema_score = 25.0
+        ema_score = 20.0
     elif 0.0 < d < 2.0:
-        ema_score = 21.0 + (d / 2.0) * 4.0
+        ema_score = 17.0 + (d / 2.0) * 3.0
     elif 20.0 < d <= 45.0:
-        ema_score = 25.0 - ((d - 20.0) / 25.0) * 4.0
+        ema_score = 20.0 - ((d - 20.0) / 25.0) * 3.5
     elif d > 45.0:
-        ema_score = 19.0
+        ema_score = 15.5
     elif -5.0 <= d <= 0.0:
-        ema_score = 8.0 + ((d + 5.0) / 5.0) * 7.0
+        ema_score = 6.0 + ((d + 5.0) / 5.0) * 6.0
     elif -12.0 <= d < -5.0:
-        ema_score = max(1.0, ((d + 12.0) / 7.0) * 7.0)
+        ema_score = max(1.0, ((d + 12.0) / 7.0) * 5.0)
     else:
         ema_score = 0.0
 
-    # 3. RSI(14) Score (0..25)
+    # 3. Gate 2 — RSI(14) Score (0..20)
     r = rsi_14
     if 35.0 <= r <= 45.0:
-        rsi_score = 25.0
+        rsi_score = 20.0
     elif 30.0 <= r < 35.0:
-        rsi_score = 20.0 + ((r - 30.0) / 5.0) * 5.0
+        rsi_score = 16.0 + ((r - 30.0) / 5.0) * 4.0
     elif 45.0 < r <= 50.0:
-        rsi_score = 20.0 + ((50.0 - r) / 5.0) * 5.0
+        rsi_score = 16.0 + ((50.0 - r) / 5.0) * 4.0
     elif 25.0 <= r < 30.0:
-        rsi_score = 12.0 + ((r - 25.0) / 5.0) * 7.0
+        rsi_score = 9.5 + ((r - 25.0) / 5.0) * 5.5
     elif 50.0 < r <= 58.0:
-        rsi_score = 10.0 + ((58.0 - r) / 8.0) * 9.0
+        rsi_score = 8.0 + ((58.0 - r) / 8.0) * 7.0
     elif 20.0 <= r < 25.0:
-        rsi_score = 5.0 + ((r - 20.0) / 5.0) * 6.0
+        rsi_score = 4.0 + ((r - 20.0) / 5.0) * 5.0
     elif 58.0 < r <= 68.0:
-        rsi_score = max(2.0, ((68.0 - r) / 10.0) * 9.0)
+        rsi_score = max(1.5, ((68.0 - r) / 10.0) * 7.0)
     else:
-        rsi_score = 1.0
+        rsi_score = 0.5
 
-    # 4. 1Y Uptrend Momentum Score (0..20)
+    # 4. Gate 3 — MACD (12, 26, 9) Trigger Score (0..20)
+    if macd_status == "bullish_cross":
+        macd_score = 20.0
+    elif macd_status == "bullish_above":
+        macd_score = 18.0 if macd_hist_rising else 14.0
+    elif macd_status == "turning_up":
+        macd_score = 12.0
+    elif macd_hist_rising:
+        macd_score = 6.0
+    else:
+        macd_score = 0.0
+
+    # 5. 1Y Uptrend Momentum Score (0..15)
     eff = effective_1y_pct
     if eff >= 100.0:
-        trend_score = 20.0
+        trend_score = 15.0
     elif eff >= 70.0:
-        trend_score = 17.5 + ((eff - 70.0) / 30.0) * 2.5
+        trend_score = 13.0 + ((eff - 70.0) / 30.0) * 2.0
     elif eff >= 50.0:
-        trend_score = 15.0 + ((eff - 50.0) / 20.0) * 2.5
+        trend_score = 11.0 + ((eff - 50.0) / 20.0) * 2.0
     elif eff >= 30.0:
-        trend_score = 10.0 + ((eff - 30.0) / 20.0) * 5.0
+        trend_score = 7.5 + ((eff - 30.0) / 20.0) * 3.5
     elif eff >= 15.0:
-        trend_score = 6.0 + ((eff - 15.0) / 15.0) * 4.0
+        trend_score = 4.5 + ((eff - 15.0) / 15.0) * 3.0
     elif eff >= 0.0:
-        trend_score = (eff / 15.0) * 6.0
+        trend_score = (eff / 15.0) * 4.5
     else:
         trend_score = 0.0
 
     # Slight penalty if actual point-to-point 1Y return turned negative
     if return_1y_pct < 0:
-        trend_score = max(0.0, trend_score - 4.0)
+        trend_score = max(0.0, trend_score - 3.0)
 
-    total = int(round(max(0.0, min(100.0, pb_score + ema_score + rsi_score + trend_score))))
+    total = int(
+        round(max(0.0, min(100.0, pb_score + ema_score + rsi_score + macd_score + trend_score)))
+    )
     breakdown = {
         "pullback": round(pb_score, 1),
         "ema200": round(ema_score, 1),
         "rsi": round(rsi_score, 1),
+        "macd": round(macd_score, 1),
         "momentum_1y": round(trend_score, 1),
     }
     return total, breakdown
@@ -411,12 +517,19 @@ def analyze_price_series(
     high_30d = max(max(c_highs[idx_30d:]), current_price)
     pullback_30d_pct = ((current_price - high_30d) / high_30d) * 100.0 if high_30d > 0 else 0.0
 
-    # --- Technicals: EMA 200 & RSI (14) ---
+    # --- Technicals: EMA 200, RSI (14) & MACD (12, 26, 9) ---
     ema_period = min(200, len(close_s))
     ema_200 = calculate_ema(close_s, span=ema_period)
     above_ema200 = current_price >= ema_200
     dist_ema200_pct = ((current_price - ema_200) / ema_200) * 100.0 if ema_200 > 0 else 0.0
     rsi_14 = calculate_rsi(close_s, period=14)
+    macd_info = calculate_macd(close_s, fast=12, slow=26, signal=9)
+
+    gate1_trend = bool(above_ema200)
+    gate2_pullback = bool(30.0 <= rsi_14 <= 50.0)
+    gate3_trigger = bool(macd_info["macd_above_signal"])
+    gates_passed = int(gate1_trend) + int(gate2_pullback) + int(gate3_trigger)
+    all_3_gates = gates_passed == 3
 
     dip_score, score_breakdown = calculate_dip_score(
         return_1y_pct=return_1y_pct,
@@ -424,13 +537,21 @@ def analyze_price_series(
         pullback_pct=pullback_pct,
         dist_ema200_pct=dist_ema200_pct,
         rsi_14=rsi_14,
+        macd_status=macd_info["macd_status"],
+        macd_hist_rising=macd_info["macd_hist_rising"],
     )
 
     cat_info = CATEGORY_META[category]
     dec = cat_info["decimals"]
+    macd_dec = 4 if dec >= 4 or abs(macd_info["macd_line"]) < 1.0 else 3
 
     # Sparkline peak index on the closing curve for clean SVG marker alignment
     spark_high_idx = int(np.argmax(closes_60d))
+
+    # 60-day MACD series aligned 1:1 with sparkline_60d / sparkline_dates
+    macd_60d = [round(float(v), macd_dec) for v in macd_info["macd_series"].iloc[idx_60d:].tolist()]
+    macd_signal_60d = [round(float(v), macd_dec) for v in macd_info["signal_series"].iloc[idx_60d:].tolist()]
+    macd_hist_60d = [round(float(v), macd_dec) for v in macd_info["hist_series"].iloc[idx_60d:].tolist()]
 
     # Suggested alert targets for stock-alert-pwa integration
     # Buy target: slightly below current dip (-2.5%) or EMA200 support if close
@@ -439,6 +560,17 @@ def analyze_price_series(
         buy_candidate = ema_200
     suggested_buy = round(buy_candidate, dec)
     suggested_sell = round(max(high_60d, current_price * 1.15), dec)
+
+    # Suggested Stop Loss: below recent 20-day swing low / EMA 200 support
+    recent_low_20d = min(c_closes[-20:]) if len(c_closes) >= 20 else min(c_closes)
+    anchor_support = min(recent_low_20d, ema_200) if (above_ema200 and dist_ema200_pct <= 10.0) else recent_low_20d
+    raw_stop = anchor_support * 0.98
+    min_stop_ratio = 0.88 if category != "thai_funds" else 0.92
+    max_stop_ratio = 0.95 if category != "thai_funds" else 0.97
+    suggested_stop_loss = round(
+        max(buy_candidate * min_stop_ratio, min(raw_stop, buy_candidate * max_stop_ratio)),
+        dec,
+    )
 
     ticker = meta["ticker"]
     tv_sym = get_tradingview_symbol(ticker, category, meta.get("tv_benchmark", ""))
@@ -474,13 +606,31 @@ def analyze_price_series(
         "above_ema200": bool(above_ema200),
         "dist_ema200_pct": round(dist_ema200_pct, 2),
         "rsi_14": round(rsi_14, 1),
+        "macd_line": round(macd_info["macd_line"], macd_dec),
+        "macd_signal": round(macd_info["macd_signal"], macd_dec),
+        "macd_hist": round(macd_info["macd_hist"], macd_dec),
+        "macd_above_signal": macd_info["macd_above_signal"],
+        "macd_hist_rising": macd_info["macd_hist_rising"],
+        "macd_fresh_cross": macd_info["macd_fresh_cross"],
+        "macd_cross_days_ago": macd_info["macd_cross_days_ago"],
+        "macd_status": macd_info["macd_status"],
+        "macd_label_th": macd_info["macd_label_th"],
+        "gate1_trend": gate1_trend,
+        "gate2_pullback": gate2_pullback,
+        "gate3_trigger": gate3_trigger,
+        "gates_passed": gates_passed,
+        "all_3_gates": all_3_gates,
         "dip_score": dip_score,
         "score_breakdown": score_breakdown,
         "sparkline_60d": [round(v, dec) for v in closes_60d],
         "sparkline_dates": [d.strftime("%m-%d") for d in dates_60d],
         "sparkline_high_idx": spark_high_idx,
+        "macd_60d": macd_60d,
+        "macd_signal_60d": macd_signal_60d,
+        "macd_hist_60d": macd_hist_60d,
         "suggested_buy": suggested_buy,
         "suggested_sell": suggested_sell,
+        "suggested_stop_loss": suggested_stop_loss,
         "tradingview_symbol": tv_sym,
         "finnomena_url": finnomena_url,
         "alert_symbol": get_alert_symbol(ticker, category),
@@ -505,12 +655,11 @@ def is_strict_match(rec: dict[str, Any]) -> bool:
 
 
 def _rank_key(rec: dict[str, Any]) -> tuple[Any, ...]:
-    """Ranking priority: Dip Score DESC, Above EMA200 DESC, RSI in 30-50 DESC, 1Y Return DESC."""
-    rsi_in_zone = 1 if 30.0 <= rec["rsi_14"] <= 50.0 else 0
+    """Ranking priority: Dip Score DESC, 3-Gates Passed DESC, MACD Trigger DESC, 1Y Return DESC."""
     return (
         rec["dip_score"],
-        1 if rec["above_ema200"] else 0,
-        rsi_in_zone,
+        rec.get("gates_passed", 0),
+        1 if rec.get("macd_above_signal") else 0,
         rec["effective_1y_pct"],
     )
 
@@ -876,6 +1025,7 @@ def _generate_synthetic_series(
     target_1y_rally: float,
     target_pullback: float,
     days: int = 290,
+    rebound_bars: int = 0,
 ) -> tuple[list[dt.date], list[float], list[float]]:
     """Build a realistic synthetic uptrend-then-pullback price series for offline mock testing."""
     rng = np.random.default_rng(seed)
@@ -889,7 +1039,7 @@ def _generate_synthetic_series(
         cursor -= dt.timedelta(days=1)
     dates.reverse()
 
-    peak_idx = days - int(rng.integers(14, 30))
+    peak_idx = days - int(rng.integers(18, 34))
     peak_price = base_price * (1.0 + target_1y_rally / 100.0)
     end_price = peak_price * (1.0 + target_pullback / 100.0)
 
@@ -903,14 +1053,28 @@ def _generate_synthetic_series(
     closes[: peak_idx + 1] = curve_up * (1.0 + noise_up)
     closes[peak_idx] = peak_price
 
-    # Controlled pullback from peak_idx to end
+    # Controlled pullback from peak_idx to end (with optional bottoming rebound for MACD trigger)
     dip_len = days - peak_idx
-    t_dip = np.linspace(0.0, 1.0, dip_len)
-    curve_dip = peak_price + (end_price - peak_price) * (t_dip**0.85)
-    noise_dip = rng.normal(0.0, 0.008, size=dip_len)
-    noise_dip[0] = 0.0
-    noise_dip[-1] = 0.0
-    closes[peak_idx:] = np.minimum(peak_price * 0.998, curve_dip * (1.0 + noise_dip))
+    rb = max(0, min(rebound_bars, dip_len - 5))
+    if rb > 0:
+        trough_idx = days - 1 - rb
+        trough_price = end_price * 0.945
+        t_down = np.linspace(0.0, 1.0, trough_idx - peak_idx + 1)
+        curve_down = peak_price + (trough_price - peak_price) * (t_down**0.88)
+        noise_down = rng.normal(0.0, 0.006, size=len(t_down))
+        noise_down[0] = 0.0
+        noise_down[-1] = 0.0
+        closes[peak_idx : trough_idx + 1] = np.minimum(peak_price * 0.998, curve_down * (1.0 + noise_down))
+        t_rb = np.linspace(0.0, 1.0, rb + 1)
+        closes[trough_idx:] = trough_price + (end_price - trough_price) * (t_rb**0.95)
+    else:
+        t_dip = np.linspace(0.0, 1.0, dip_len)
+        curve_dip = peak_price + (end_price - peak_price) * (t_dip**0.85)
+        noise_dip = rng.normal(0.0, 0.008, size=dip_len)
+        noise_dip[0] = 0.0
+        noise_dip[-1] = 0.0
+        closes[peak_idx:] = np.minimum(peak_price * 0.998, curve_dip * (1.0 + noise_dip))
+
     closes[peak_idx] = peak_price
     closes[-1] = end_price
 
@@ -993,11 +1157,15 @@ def generate_mock_payload() -> dict[str, Any]:
 
     categories_out: dict[str, Any] = {}
     seed_counter = 100
+    rebound_cycle = [7, 5, 3, 0, 6, 4, 0, 8, 2, 0]
     for cat_key, items_spec in specs.items():
         recs = []
-        for meta, base_p, rally_1y, pb in items_spec:
+        for idx, (meta, base_p, rally_1y, pb) in enumerate(items_spec):
             seed_counter += 7
-            dates, closes, highs = _generate_synthetic_series(seed_counter, base_p, rally_1y, pb)
+            rb_bars = rebound_cycle[idx % len(rebound_cycle)]
+            dates, closes, highs = _generate_synthetic_series(
+                seed_counter, base_p, rally_1y, pb, rebound_bars=rb_bars
+            )
             rec = analyze_price_series(meta, cat_key, dates, closes, highs)
             if rec:
                 recs.append(rec)
@@ -1007,7 +1175,7 @@ def generate_mock_payload() -> dict[str, Any]:
         }
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "mode": "sample",
         "generated_at": now_ict.isoformat(),
         "generated_at_ict": now_ict.strftime("%d/%m/%Y %H:%M ICT"),
@@ -1018,6 +1186,7 @@ def generate_mock_payload() -> dict[str, Any]:
             "ema_period": 200,
             "rsi_period": 14,
             "rsi_zone": [30, 50],
+            "macd_params": [12, 26, 9],
         },
         "categories": categories_out,
     }
@@ -1102,7 +1271,7 @@ def run_live_scan(
             }
 
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "mode": "live",
         "generated_at": now_ict.isoformat(),
         "generated_at_ict": now_ict.strftime("%d/%m/%Y %H:%M ICT"),
@@ -1113,6 +1282,7 @@ def run_live_scan(
             "ema_period": 200,
             "rsi_period": 14,
             "rsi_zone": [30, 50],
+            "macd_params": [12, 26, 9],
         },
         "categories": categories_out,
     }

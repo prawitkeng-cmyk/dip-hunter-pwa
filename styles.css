@@ -1091,6 +1091,119 @@ input[type="range"].pro-range.range-orange::-webkit-slider-thumb {
 .ema-pill.above { color: var(--emerald-bright); }
 .ema-pill.below { color: var(--rose-bright); }
 
+/* 3-Gate Signal Strip (ดูทาง EMA200 • รอย่อ RSI • ลั่นไก MACD) */
+.asset-card.gates-all-pass {
+  border-color: rgba(16, 185, 129, 0.42);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.14), var(--shadow-sm);
+}
+
+.gates-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.36rem;
+}
+
+.gate-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24rem;
+  padding: 0.26rem 0.34rem;
+  border-radius: 8px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gate-pill.pass {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--emerald-bright);
+}
+
+.gate-pill.fire {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.2));
+  border-color: rgba(52, 211, 153, 0.55);
+  color: var(--emerald-bright);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.16);
+}
+
+.gate-pill.warn {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.34);
+  color: var(--amber-bright);
+}
+
+.gate-pill.fail {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.26);
+  color: var(--rose-bright);
+}
+
+.gate-pill.wait {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+.all-gates-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.08rem 0.44rem;
+  border-radius: var(--radius-pill);
+  background: var(--emerald-soft);
+  color: var(--emerald-bright);
+  border: 1px solid rgba(16, 185, 129, 0.36);
+}
+
+/* MACD Status Pill (Table & Drawer) */
+.macd-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.macd-pill.bullish_cross {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.2));
+  border-color: rgba(52, 211, 153, 0.5);
+  color: var(--emerald-bright);
+}
+
+.macd-pill.bullish_above {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: var(--emerald-bright);
+}
+
+.macd-pill.turning_up {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.34);
+  color: var(--amber-bright);
+}
+
+.macd-pill.bearish {
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
 /* Dip Score Bar */
 .score-section {
   display: flex;
@@ -1389,6 +1502,126 @@ input[type="range"].pro-range.range-orange::-webkit-slider-thumb {
   display: block;
   touch-action: none;
   cursor: crosshair;
+}
+
+.macd-subchart-wrap {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.detail-macd-svg {
+  width: 100%;
+  height: 104px;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* 3-Gate Verdict Checklist inside Detail Drawer */
+.gates-verdict-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.78rem 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.gates-verdict-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gate-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.gate-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.gate-check-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.gate-check-badge.pass {
+  background: var(--emerald-soft);
+  color: var(--emerald-bright);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.gate-check-badge.warn {
+  background: var(--amber-soft);
+  color: var(--amber-bright);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.gate-check-badge.fail {
+  background: var(--rose-soft);
+  color: var(--rose-bright);
+  border: 1px solid rgba(244, 63, 94, 0.32);
+}
+
+.gate-check-badge.wait {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.gate-check-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.gate-check-title {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.gate-check-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 .breakdown-list {
