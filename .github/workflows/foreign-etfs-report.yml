@@ -1,0 +1,161 @@
+name: Foreign ETFs PDF Report (US ETFs)
+
+on:
+  schedule:
+    # US Market Open + 35 min = 10:05 America/New_York (14:05 UTC in EDT / 15:05 UTC in EST)
+    - cron: '5 14,15 * * 1-5'
+    # US Market Close + 35 min = 16:35 America/New_York (20:35 UTC in EDT / 21:35 UTC in EST)
+    - cron: '35 20,21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Report session label'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - 'auto'
+          - 'morning'
+          - 'close'
+          - 'manual'
+      force_run:
+        description: 'Run even on US holidays / weekends / outside DST window'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      dry_run:
+        description: 'Generate PDF artifact only (do not send email)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foreign-etfs-pdf-report
+  cancel-in-progress: false
+
+jobs:
+  foreign-etfs-report:
+    name: Scan Foreign ETFs, Build PDF & Email Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Thai fonts & WeasyPrint system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            fonts-noto-core \
+            fonts-thai-tlwg \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libharfbuzz0b \
+            libgdk-pixbuf-2.0-0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-report.txt
+
+      - name: Check US trading day & EST/EDT DST window
+        id: calendar
+        run: |
+          set +e
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python scripts/market_calendar.py --market us --check-dst-window
+          else
+            python scripts/market_calendar.py --market us
+          fi
+          CODE=$?
+          set -e
+          FORCE="${{ github.event.inputs.force_run || 'false' }}"
+          if [ "$CODE" -ne 0 ] && [ "$FORCE" != "true" ]; then
+            echo "Not a US trading day or outside DST window — skipping report."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Determine session & output filename
+        if: steps.calendar.outputs.should_run == 'true'
+        id: meta
+        run: |
+          INPUT_SESSION="${{ github.event.inputs.session || 'auto' }}"
+          if [ "$INPUT_SESSION" = "auto" ]; then
+            SESSION=$(python scripts/market_calendar.py --market us --print-session)
+          else
+            SESSION="$INPUT_SESSION"
+          fi
+          DATE_ICT=$(TZ='Asia/Bangkok' date '+%Y-%m-%d')
+          if [ "$SESSION" = "morning" ]; then
+            TAG="Open"
+          elif [ "$SESSION" = "close" ]; then
+            TAG="Close"
+          else
+            TAG="Manual"
+          fi
+          PDF_PATH="reports/DipHunter_ForeignETFs_${TAG}_${DATE_ICT}.pdf"
+          echo "session=$SESSION" >> "$GITHUB_OUTPUT"
+          echo "pdf_path=$PDF_PATH" >> "$GITHUB_OUTPUT"
+          echo "Session=$SESSION | PDF=$PDF_PATH"
+
+      - name: Scan Foreign ETFs
+        if: steps.calendar.outputs.should_run == 'true'
+        run: |
+          python scripts/scan_market.py \
+            --categories foreign_etfs \
+            --output /tmp/foreign_etfs_scan.json
+
+      - name: Generate Top 10 PDF Report
+        if: steps.calendar.outputs.should_run == 'true'
+        run: |
+          python scripts/generate_pdf_report.py \
+            --input /tmp/foreign_etfs_scan.json \
+            --category foreign_etfs \
+            --session "${{ steps.meta.outputs.session }}" \
+            --output "${{ steps.meta.outputs.pdf_path }}"
+
+      - name: Upload PDF Report Artifact
+        if: steps.calendar.outputs.should_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: foreign-etfs-pdf-${{ steps.meta.outputs.session }}
+          path: ${{ steps.meta.outputs.pdf_path }}
+          retention-days: 30
+
+      - name: Send PDF Report via Gmail
+        if: steps.calendar.outputs.should_run == 'true'
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'prawitkeng@gmail.com' }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run || 'false' }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python scripts/send_email_report.py \
+            --pdf "${{ steps.meta.outputs.pdf_path }}" \
+            --json /tmp/foreign_etfs_scan.json \
+            --category foreign_etfs \
+            --session "${{ steps.meta.outputs.session }}" \
+            $DRY_FLAG

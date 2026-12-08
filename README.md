@@ -112,11 +112,16 @@ git push -u origin main
 
 ---
 
-## ระบบส่งรายงาน PDF อัตโนมัติทาง Email (หุ้นไทย SET100)
+## ระบบส่งรายงาน PDF อัตโนมัติทาง Email (แยกทั้ง 4 หมวดหมู่)
 
-Workflow [`.github/workflows/thai-stocks-report.yml`](.github/workflows/thai-stocks-report.yml) จะสแกนเฉพาะหมวด **หุ้นไทย (SET100)** สร้างไฟล์ **PDF ตารางสรุป Top 10 + แผนราคา (แนวรับ / Stop Loss / เป้าขาย)** และส่งเข้าอีเมลให้อัตโนมัติทุกวันทำการ (ข้ามวันเสาร์-อาทิตย์ และวันหยุดนักขัตฤกษ์ไทยอัตโนมัติ):
-* **รอบเช้า (ตลาดเปิด +30 นาที):** `10:30 น. ICT` (จันทร์–ศุกร์)
-* **รอบเย็น (ตลาดปิด +30 นาที):** `17:00 น. ICT` (จันทร์–ศุกร์)
+ระบบจะสแกนแต่ละหมวดแยกกัน สร้างไฟล์ **PDF หน้าเดียว (Top 10 + แผนราคา แนวรับ / Stop Loss / เป้าขาย)** และส่งเข้าอีเมลให้อัตโนมัติเฉพาะวันทำการของตลาดนั้นๆ (ข้ามวันเสาร์-อาทิตย์และวันหยุดตลาดอัตโนมัติ รวมถึงปรับเวลา DST ตลาดสหรัฐฯ อัตโนมัติ):
+
+| หมวดหมู่ | Workflow | ตารางเวลาส่งอัตโนมัติ (เวลาไทย ICT) |
+| :--- | :--- | :--- |
+| **🇹🇭 หุ้นไทย (SET100)** | [`thai-stocks-report.yml`](.github/workflows/thai-stocks-report.yml) | จันทร์–ศุกร์ **10:30 น.** (เปิด +30 นาที) & **17:00 น.** (ปิด +30 นาที) |
+| **🇺🇸 หุ้นนอก (US Stocks)** | [`us-stocks-report.yml`](.github/workflows/us-stocks-report.yml) | จันทร์–ศุกร์ **10:00 ET** (21:00 / 22:00 น.) & **16:30 ET** (03:30 / 04:30 น.) |
+| **🌍 กองทุนนอก (US ETFs)** | [`foreign-etfs-report.yml`](.github/workflows/foreign-etfs-report.yml) | จันทร์–ศุกร์ **10:05 ET** (21:05 / 22:05 น.) & **16:35 ET** (03:35 / 04:35 น.) |
+| **🏛️ กองทุนไทย (NAV)** | [`thai-funds-report.yml`](.github/workflows/thai-funds-report.yml) | จันทร์–ศุกร์ **08:00 น.** (วันละ 1 รอบหลังอัปเดต NAV ล่าสุด) |
 
 ### วิธีตั้งค่า GitHub Secrets เพื่อเปิดใช้งานการส่งอีเมล (ทำครั้งเดียว)
 1. เปิด **2-Step Verification** ในบัญชี Google ของคุณ แล้วสร้าง **App Password** ที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (ตั้งชื่อเช่น `Dip Hunter GitHub`) จะได้รหัสผ่าน 16 ตัวอักษร
@@ -124,5 +129,5 @@ Workflow [`.github/workflows/thai-stocks-report.yml`](.github/workflows/thai-sto
    * `GMAIL_USER` = อีเมล Gmail ผู้ส่ง (เช่น `prawitkeng@gmail.com`)
    * `GMAIL_APP_PASSWORD` = รหัส App Password 16 ตัวอักษรที่ได้จากข้อ 1
    * *(ไม่บังคับ)* `REPORT_TO_EMAIL` = อีเมลผู้รับ (ค่าเริ่มต้นตั้งไว้ที่ `prawitkeng@gmail.com`)
-3. ทดสอบส่งทันทีได้ที่แท็บ **Actions → Thai Stocks PDF Report (SET) → Run workflow**
+3. ทดสอบส่งทันทีได้ที่แท็บ **Actions** → เลือก Workflow ของหมวดที่ต้องการ → **Run workflow**
 

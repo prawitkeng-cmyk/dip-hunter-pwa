@@ -47,20 +47,50 @@ THAI_MONTHS_SHORT = [
 SESSION_META: dict[str, dict[str, str]] = {
     "morning": {
         "badge": "รอบเช้า • เปิดตลาด +30 นาที (10:30 น.)",
+        "badge_us": "รอบเปิดตลาดสหรัฐฯ +30 นาที (10:00 ET)",
         "short": "Morning",
+        "email_th": "รอบเช้า 10:30 น.",
+        "email_us": "เปิดตลาด US +30 นาที",
         "accent": "#0284c7",
     },
     "close": {
         "badge": "รอบเย็น • ปิดตลาด +30 นาที (17:00 น.)",
+        "badge_us": "รอบปิดตลาดสหรัฐฯ +30 นาที (16:30 ET)",
         "short": "Close",
+        "email_th": "รอบเย็น 17:00 น.",
+        "email_us": "ปิดตลาด US +30 นาที",
         "accent": "#0f766e",
+    },
+    "daily": {
+        "badge": "รอบประจำวัน • อัปเดต NAV ล่าสุด (08:00 น.)",
+        "badge_us": "รอบประจำวัน • อัปเดตข้อมูลล่าสุด",
+        "short": "Daily",
+        "email_th": "รอบประจำวัน (NAV ล่าสุด)",
+        "email_us": "รอบประจำวัน",
+        "accent": "#7c3aed",
     },
     "manual": {
         "badge": "รอบพิเศษ • สั่งสร้างรายงานด้วยตนเอง",
+        "badge_us": "รอบพิเศษ • สั่งสร้างรายงานด้วยตนเอง",
         "short": "Manual",
+        "email_th": "รอบพิเศษ",
+        "email_us": "รอบพิเศษ",
         "accent": "#4f46e5",
     },
 }
+
+
+def get_session_info(session: str, category_key: str = "thai_stocks") -> dict[str, str]:
+    """Return session badge/accent/email label tailored to Thai vs US markets."""
+    base = SESSION_META.get(session, SESSION_META["manual"])
+    is_us = category_key in ("us_stocks", "foreign_etfs")
+    return {
+        "badge": base["badge_us"] if is_us else base["badge"],
+        "short": base["short"],
+        "email_label": base["email_us"] if is_us else base["email_th"],
+        "accent": base["accent"],
+    }
+
 
 CURRENCY_SYMBOLS: dict[str, str] = {
     "THB": "฿",
@@ -187,7 +217,7 @@ def build_report_html(
     cat = categories[category_key]
     top10 = get_top10_items(cat)
     now_ict = generated_at or dt.datetime.now(ICT_TZ)
-    session_info = SESSION_META.get(session, SESSION_META["manual"])
+    session_info = get_session_info(session, category_key)
 
     label_th = str(cat.get("label_th") or "หุ้นไทย")
     label_en = str(cat.get("label_en") or "Thai Stocks (SET100)")
@@ -431,7 +461,7 @@ def build_report_html(
       text-align: center;
     }}
     tbody td {{
-      padding: 4px 6px;
+      padding: 3.2px 5.5px;
       border-bottom: 1px solid #e2e8f0;
       vertical-align: middle;
     }}
@@ -444,18 +474,18 @@ def build_report_html(
       text-align: center;
     }}
     .rank-num {{
-      font-size: 10pt;
+      font-size: 9.6pt;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.1;
+      line-height: 1.08;
     }}
     .badge {{
       display: inline-block;
-      font-size: 6.4pt;
+      font-size: 6.2pt;
       font-weight: 700;
       padding: 1px 4px;
       border-radius: 3px;
-      margin-top: 2px;
+      margin-top: 1.5px;
       white-space: nowrap;
     }}
     .badge-strict {{
@@ -472,25 +502,27 @@ def build_report_html(
     }}
 
     .col-asset {{
-      width: 19%;
+      width: 18%;
     }}
     .ticker {{
-      font-size: 10pt;
+      font-size: 9.6pt;
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.15;
+      line-height: 1.1;
     }}
     .asset-name {{
-      font-size: 7.7pt;
+      font-size: 7.4pt;
       color: #334155;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 145px;
+      max-width: 140px;
+      line-height: 1.2;
     }}
     .asset-sector {{
-      font-size: 6.8pt;
+      font-size: 6.6pt;
       color: #64748b;
+      line-height: 1.15;
     }}
 
     .col-num {{
@@ -499,18 +531,18 @@ def build_report_html(
       white-space: nowrap;
     }}
     .price-main {{
-      font-size: 9.6pt;
+      font-size: 9.3pt;
       font-weight: 700;
       color: #0f172a;
     }}
     .pb-main {{
-      font-size: 9.4pt;
+      font-size: 9.2pt;
       font-weight: 700;
       color: #b45309;
     }}
     .sub-val {{
-      font-size: 7.2pt;
-      margin-top: 1px;
+      font-size: 7pt;
+      margin-top: 0.5px;
     }}
     .val-pos {{
       color: #059669;
@@ -525,17 +557,19 @@ def build_report_html(
     }}
 
     .col-gates {{
-      width: 18%;
+      width: 19%;
+      white-space: nowrap;
     }}
     .chips-wrap {{
       display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
+      flex-wrap: nowrap;
+      gap: 2.5px;
+      align-items: center;
     }}
     .chip {{
-      font-size: 6.9pt;
+      font-size: 6.5pt;
       font-weight: 600;
-      padding: 1.5px 5px;
+      padding: 1px 4px;
       border-radius: 3px;
       white-space: nowrap;
     }}
@@ -751,9 +785,9 @@ def main() -> int:
     parser.add_argument(
         "--session",
         type=str,
-        choices=["morning", "close", "manual"],
+        choices=["morning", "close", "daily", "manual"],
         default="morning",
-        help="Market session label (morning/close/manual)",
+        help="Market session label (morning/close/daily/manual)",
     )
     parser.add_argument(
         "--output",

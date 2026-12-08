@@ -1,0 +1,144 @@
+name: Thai Mutual Funds PDF Report (NAV)
+
+on:
+  schedule:
+    # Mon-Fri 08:00 ICT (after previous-day NAVs settle, before market open) = 01:00 UTC
+    - cron: '0 1 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Report session label'
+        required: false
+        default: 'daily'
+        type: choice
+        options:
+          - 'daily'
+          - 'manual'
+      force_run:
+        description: 'Run even on Thai holidays / weekends'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      dry_run:
+        description: 'Generate PDF artifact only (do not send email)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thai-funds-pdf-report
+  cancel-in-progress: false
+
+jobs:
+  thai-funds-report:
+    name: Scan Thai Mutual Funds, Build PDF & Email Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Thai fonts & WeasyPrint system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            fonts-noto-core \
+            fonts-thai-tlwg \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libharfbuzz0b \
+            libgdk-pixbuf-2.0-0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-report.txt
+
+      - name: Check Thai business day (skip weekends & Thai public holidays)
+        id: calendar
+        run: |
+          set +e
+          python scripts/market_calendar.py --market th
+          CODE=$?
+          set -e
+          FORCE="${{ github.event.inputs.force_run || 'false' }}"
+          if [ "$CODE" -ne 0 ] && [ "$FORCE" != "true" ]; then
+            echo "Not a Thai business day — skipping report."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Determine session & output filename
+        if: steps.calendar.outputs.should_run == 'true'
+        id: meta
+        run: |
+          SESSION="${{ github.event.inputs.session || 'daily' }}"
+          DATE_ICT=$(TZ='Asia/Bangkok' date '+%Y-%m-%d')
+          TAG=$([ "$SESSION" = "daily" ] && echo "Daily" || echo "Manual")
+          PDF_PATH="reports/DipHunter_ThaiFunds_${TAG}_${DATE_ICT}.pdf"
+          echo "session=$SESSION" >> "$GITHUB_OUTPUT"
+          echo "pdf_path=$PDF_PATH" >> "$GITHUB_OUTPUT"
+          echo "Session=$SESSION | PDF=$PDF_PATH"
+
+      - name: Scan Thai Mutual Funds
+        if: steps.calendar.outputs.should_run == 'true'
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+        run: |
+          python scripts/scan_market.py \
+            --categories thai_funds \
+            --output /tmp/thai_funds_scan.json
+
+      - name: Generate Top 10 PDF Report
+        if: steps.calendar.outputs.should_run == 'true'
+        run: |
+          python scripts/generate_pdf_report.py \
+            --input /tmp/thai_funds_scan.json \
+            --category thai_funds \
+            --session "${{ steps.meta.outputs.session }}" \
+            --output "${{ steps.meta.outputs.pdf_path }}"
+
+      - name: Upload PDF Report Artifact
+        if: steps.calendar.outputs.should_run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thai-funds-pdf-${{ steps.meta.outputs.session }}
+          path: ${{ steps.meta.outputs.pdf_path }}
+          retention-days: 30
+
+      - name: Send PDF Report via Gmail
+        if: steps.calendar.outputs.should_run == 'true'
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL || 'prawitkeng@gmail.com' }}
+        run: |
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run || 'false' }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python scripts/send_email_report.py \
+            --pdf "${{ steps.meta.outputs.pdf_path }}" \
+            --json /tmp/thai_funds_scan.json \
+            --category thai_funds \
+            --session "${{ steps.meta.outputs.session }}" \
+            $DRY_FLAG

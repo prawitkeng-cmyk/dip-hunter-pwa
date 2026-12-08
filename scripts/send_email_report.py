@@ -24,11 +24,11 @@ if str(SCRIPT_DIR) not in sys.path:
 from generate_pdf_report import (  # noqa: E402
     CURRENCY_SYMBOLS,
     ICT_TZ,
-    SESSION_META,
     compute_price_plan,
     fmt_price,
     fmt_signed_pct,
     format_thai_datetime,
+    get_session_info,
     get_top10_items,
 )
 
@@ -48,7 +48,7 @@ def build_email_message(
 ) -> EmailMessage:
     """Build MIME EmailMessage with plain-text fallback, HTML summary, and PDF attachment."""
     now_ict = now_ict or dt.datetime.now(ICT_TZ)
-    session_info = SESSION_META.get(session, SESSION_META["manual"])
+    session_info = get_session_info(session, category_key)
 
     with json_path.open("r", encoding="utf-8") as fh:
         payload: dict[str, Any] = json.load(fh)
@@ -60,12 +60,7 @@ def build_email_message(
     top10 = get_top10_items(cat)
 
     date_str = now_ict.strftime("%d/%m/%Y")
-    session_th = (
-        "รอบเช้า 10:30 น."
-        if session == "morning"
-        else ("รอบเย็น 17:00 น." if session == "close" else "รอบพิเศษ")
-    )
-    subject = f"[Dip Hunter] รายงาน{label_th} Top 10 ({session_th}) — {date_str}"
+    subject = f"[Dip Hunter] รายงาน{label_th} Top 10 ({session_info['email_label']}) — {date_str}"
 
     # Plain-text summary
     text_lines = [
@@ -217,7 +212,7 @@ def main() -> int:
     parser.add_argument(
         "--session",
         type=str,
-        choices=["morning", "close", "manual"],
+        choices=["morning", "close", "daily", "manual"],
         default="morning",
     )
     parser.add_argument(
