@@ -175,11 +175,33 @@ def build_email_message(
 
 
 def send_email(msg: EmailMessage, gmail_user: str, gmail_app_password: str) -> None:
-    """Send EmailMessage through Gmail SMTP over SSL."""
+    """Send EmailMessage through Gmail SMTP (STARTTLS 587 with SMTP_SSL 465 fallback)."""
     context = ssl.create_default_context()
-    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=30) as server:
-        server.login(gmail_user, gmail_app_password)
-        server.send_message(msg)
+    last_exc: Exception | None = None
+
+    # 1) Try STARTTLS on port 587 (most reliable from GitHub Actions runners)
+    try:
+        with smtplib.SMTP(SMTP_HOST, 587, timeout=30) as server:
+            server.ehlo()
+            server.starttls(context=context)
+            server.ehlo()
+            server.login(gmail_user, gmail_app_password)
+            server.send_message(msg)
+            return
+    except smtplib.SMTPAuthenticationError:
+        raise
+    except Exception as exc:
+        last_exc = exc
+
+    # 2) Fallback to SMTP_SSL on port 465
+    try:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=30) as server:
+            server.ehlo()
+            server.login(gmail_user, gmail_app_password)
+            server.send_message(msg)
+            return
+    except Exception as exc:
+        raise RuntimeError(f"Gmail SMTP failed (587: {last_exc}; 465: {exc})") from exc
 
 
 def main() -> int:
@@ -214,9 +236,15 @@ def main() -> int:
     if not args.pdf.exists():
         raise FileNotFoundError(f"PDF file not found: {args.pdf}")
 
-    gmail_user = os.environ.get("GMAIL_USER", "").strip()
-    gmail_pass = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
-    to_email = (args.to or DEFAULT_RECIPIENT).strip()
+    gmail_user = os.environ.get("GMAIL_USER", "").replace("\r", "").replace("\n", "").strip()
+    gmail_pass = (
+        os.environ.get("GMAIL_APP_PASSWORD", "")
+        .replace("\r", "")
+        .replace("\n", "")
+        .replace(" ", "")
+        .strip()
+    )
+    to_email = (args.to or DEFAULT_RECIPIENT).replace("\r", "").replace("\n", "").strip()
 
     from_email = gmail_user or DEFAULT_RECIPIENT
     msg = build_email_message(
