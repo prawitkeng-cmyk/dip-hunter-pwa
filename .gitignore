@@ -8,3 +8,4 @@ venv/
 Thumbs.db
 *.log
 .env
+reports/

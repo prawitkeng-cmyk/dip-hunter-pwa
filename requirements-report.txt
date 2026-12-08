@@ -1,0 +1,3 @@
+-r requirements.txt
+weasyprint>=62.0
+holidays>=0.58

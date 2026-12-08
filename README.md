@@ -109,3 +109,20 @@ git push -u origin main
 1. กดปุ่ม **⚙️ ตั้งค่า** มุมขวาบนของ Dip Hunter PWA
 2. ตรวจสอบช่อง **Google Apps Script Web App URL** (ค่าเริ่มต้นเชื่อมไว้กับ Apps Script ของ `stock-alert-pwa` แล้ว หรือวาง URL ของคุณเอง) แล้วกด **🔍 ทดสอบ Apps Script**
 3. เมื่อเจอหุ้น/กองทุนที่ถูกใจ ให้กดปุ่ม **🔔 เพิ่มเข้าแจ้งเตือน** บนการ์ด ระบบจะคำนวณ **เป้าซื้อ (แนวรับ/EMA200)** และ **เป้าขาย (High 60D)** ให้อัตโนมัติ พร้อมส่งลง Google Sheets `Watchlist` ทันทีในคลิกเดียว
+
+---
+
+## ระบบส่งรายงาน PDF อัตโนมัติทาง Email (หุ้นไทย SET100)
+
+Workflow [`.github/workflows/thai-stocks-report.yml`](.github/workflows/thai-stocks-report.yml) จะสแกนเฉพาะหมวด **หุ้นไทย (SET100)** สร้างไฟล์ **PDF ตารางสรุป Top 10 + แผนราคา (แนวรับ / Stop Loss / เป้าขาย)** และส่งเข้าอีเมลให้อัตโนมัติทุกวันทำการ (ข้ามวันเสาร์-อาทิตย์ และวันหยุดนักขัตฤกษ์ไทยอัตโนมัติ):
+* **รอบเช้า (ตลาดเปิด +30 นาที):** `10:30 น. ICT` (จันทร์–ศุกร์)
+* **รอบเย็น (ตลาดปิด +30 นาที):** `17:00 น. ICT` (จันทร์–ศุกร์)
+
+### วิธีตั้งค่า GitHub Secrets เพื่อเปิดใช้งานการส่งอีเมล (ทำครั้งเดียว)
+1. เปิด **2-Step Verification** ในบัญชี Google ของคุณ แล้วสร้าง **App Password** ที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (ตั้งชื่อเช่น `Dip Hunter GitHub`) จะได้รหัสผ่าน 16 ตัวอักษร
+2. เข้าไปที่ GitHub Repository → **Settings → Secrets and variables → Actions → New repository secret** แล้วเพิ่ม Secret 2 ตัว:
+   * `GMAIL_USER` = อีเมล Gmail ผู้ส่ง (เช่น `prawitkeng@gmail.com`)
+   * `GMAIL_APP_PASSWORD` = รหัส App Password 16 ตัวอักษรที่ได้จากข้อ 1
+   * *(ไม่บังคับ)* `REPORT_TO_EMAIL` = อีเมลผู้รับ (ค่าเริ่มต้นตั้งไว้ที่ `prawitkeng@gmail.com`)
+3. ทดสอบส่งทันทีได้ที่แท็บ **Actions → Thai Stocks PDF Report (SET) → Run workflow**
+

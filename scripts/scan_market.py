@@ -1212,12 +1212,18 @@ def run_live_scan(
     output_path: Path,
     skip_thai_funds: bool = False,
     limit: int | None = None,
+    categories: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Execute full live scan across all 4 asset categories and save JSON output."""
+    """Execute live scan across requested asset categories (default: all 4) and save JSON output."""
     now_ict = dt.datetime.now(ICT_TZ)
     prev_data = load_previous_results(output_path)
     prev_cats = prev_data.get("categories", {}) if isinstance(prev_data, dict) else {}
     sec_api_key = os.environ.get("SEC_API_KEY", "").strip()
+
+    all_cat_keys = ("us_stocks", "thai_stocks", "foreign_etfs", "thai_funds")
+    target_cats = [c for c in (categories or list(all_cat_keys)) if c in all_cat_keys]
+    if not target_cats:
+        target_cats = list(all_cat_keys)
 
     universes: dict[str, list[dict[str, str]]] = {
         "us_stocks": US_STOCKS[:limit] if limit else US_STOCKS,
@@ -1227,7 +1233,7 @@ def run_live_scan(
     }
 
     categories_out: dict[str, Any] = {}
-    for cat_key in ("us_stocks", "thai_stocks", "foreign_etfs", "thai_funds"):
+    for cat_key in target_cats:
         t0 = time.time()
         try:
             if cat_key == "thai_funds":
@@ -1308,15 +1314,31 @@ def main() -> int:
         default=None,
         help="Optional cap on assets scanned per category (useful for fast local testing)",
     )
+    parser.add_argument(
+        "--categories",
+        type=str,
+        default="",
+        help="Comma-separated list of categories to scan (e.g. thai_stocks). Default: all 4.",
+    )
     args = parser.parse_args()
 
     skip_th = os.environ.get("SKIP_THAI_FUNDS", "false").lower() == "true"
+    cat_list = [c.strip() for c in args.categories.split(",") if c.strip()] or None
 
     if args.mock:
         logger.info("Generating deterministic sample screener data (--mock)...")
         payload = generate_mock_payload()
+        if cat_list:
+            payload["categories"] = {
+                k: v for k, v in payload["categories"].items() if k in cat_list
+            }
     else:
-        payload = run_live_scan(args.output, skip_thai_funds=skip_th, limit=args.limit)
+        payload = run_live_scan(
+            args.output,
+            skip_thai_funds=skip_th,
+            limit=args.limit,
+            categories=cat_list,
+        )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as fh:
