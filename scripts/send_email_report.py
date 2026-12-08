@@ -268,6 +268,18 @@ def main() -> int:
             "Add them in GitHub Repository Settings -> Secrets and variables -> Actions."
         )
 
+    print(
+        f"SMTP config check: user_len={len(gmail_user)}, has_at={'@' in gmail_user}, "
+        f"pass_len={len(gmail_pass)}, pass_ascii={gmail_pass.isascii()}, to_len={len(to_email)}"
+    )
+    if "@" not in gmail_user:
+        raise RuntimeError("GMAIL_USER does not look like an email address (missing '@').")
+    if len(gmail_pass) != 16 or not gmail_pass.isascii():
+        print(
+            "WARNING: Gmail App Passwords are normally 16 ASCII letters (without spaces). "
+            f"Got pass_len={len(gmail_pass)}, ascii={gmail_pass.isascii()}."
+        )
+
     send_email(msg, gmail_user=gmail_user, gmail_app_password=gmail_pass)
     print(f"Email sent successfully to {to_email} with attachment {args.pdf.name}")
     return 0
