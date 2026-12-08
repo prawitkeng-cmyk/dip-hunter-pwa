@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "08/12/2026 21:41 ICT",
-  "date_ict": "2026-12-08",
+  "updated_at_ict": "09/12/2026 06:49 ICT",
+  "date_ict": "2026-12-09",
   "entries": [
+    {
+      "id": "2026-12-09-all-daily-pwa+json",
+      "date_ict": "2026-12-09",
+      "time_ict": "06:49",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 22 ตัว)",
+      "top_picks": [
+        "XOM (95)",
+        "GUNKUL (100)",
+        "XLE (87)",
+        "ES-GTECH (65)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-08-thai_funds-daily-pdfemail",
       "date_ict": "2026-12-08",
