@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "09/12/2026 06:49 ICT",
+  "updated_at_ict": "09/12/2026 06:51 ICT",
   "date_ict": "2026-12-09",
   "entries": [
+    {
+      "id": "2026-12-09-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-09",
+      "time_ict": "06:51",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 6 ตัว)",
+      "top_picks": [
+        "XOM (95)",
+        "SNOW (88)",
+        "PWR (88)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-09.pdf"
+    },
     {
       "id": "2026-12-09-all-daily-pwa+json",
       "date_ict": "2026-12-09",
