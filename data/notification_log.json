@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "08/12/2026 17:49 ICT",
+  "updated_at_ict": "08/12/2026 21:41 ICT",
   "date_ict": "2026-12-08",
   "entries": [
+    {
+      "id": "2026-12-08-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-08",
+      "time_ict": "21:41",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 0 ตัว)",
+      "top_picks": [
+        "ES-GTECH (65)",
+        "DAOL-GTECH (65)",
+        "SCBKEQTG (63)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-08.pdf"
+    },
     {
       "id": "2026-12-08-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-08",
