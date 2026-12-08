@@ -268,7 +268,8 @@
 
     try {
       let payload = null;
-      if (window.__EMBEDDED_SCREENER_DATA__ && !forceReload) {
+      const isLocalFile = Boolean(window.__LOCAL_STANDALONE__) && location.protocol === 'file:';
+      if (window.__EMBEDDED_SCREENER_DATA__ && (!forceReload || isLocalFile)) {
         payload = window.__EMBEDDED_SCREENER_DATA__;
       } else {
         const cacheBust = forceReload ? `?t=${Date.now()}` : '';
@@ -287,13 +288,22 @@
       updateHeaderMeta();
       updateCategoryTabBadges();
       renderCurrentView();
-      if (forceReload) showToast('อัปเดตผลสแกนล่าสุดเรียบร้อย', 'success');
+      if (forceReload) {
+        if (isLocalFile) {
+          showToast('รีเฟรชข้อมูลในไฟล์ Local แล้ว (หากมีไฟล์ข้อมูลใหม่ กดปุ่ม "นำเข้า JSON")', 'info');
+        } else {
+          showToast('อัปเดตผลสแกนล่าสุดเรียบร้อย', 'success');
+        }
+      }
     } catch (err) {
       if (window.__EMBEDDED_SCREENER_DATA__) {
         state.data = window.__EMBEDDED_SCREENER_DATA__;
         updateHeaderMeta();
         updateCategoryTabBadges();
         renderCurrentView();
+        if (forceReload) {
+          showToast('ใช้ข้อมูลที่ฝังอยู่ในไฟล์ Local แล้ว', 'info');
+        }
         return;
       }
       console.error('Failed to load screener_results.json:', err);
@@ -305,12 +315,15 @@
   function updateHeaderMeta() {
     if (!state.data) return;
     const isSample = state.data.mode === 'sample';
+    const isLocal = Boolean(window.__LOCAL_STANDALONE__);
     const modeChip = document.getElementById('dataModeChip');
     const dot = document.getElementById('statusDot');
     const label = document.getElementById('lastUpdatedLabel');
 
     if (modeChip) {
-      modeChip.textContent = isSample ? 'Sample Preview' : 'Live Scan';
+      modeChip.textContent = isSample
+        ? (isLocal ? 'Sample • Local' : 'Sample Preview')
+        : (isLocal ? 'Local Offline' : 'Live Scan');
       modeChip.classList.toggle('sample', isSample);
     }
     if (dot) {
@@ -1728,23 +1741,62 @@
       showToast('บันทึกการตั้งค่าแล้ว', 'success');
     });
 
-    // PWA Install Prompt
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-      document.getElementById('btnInstallPwa').classList.remove('hidden');
-    });
+    // Local JSON File Import (Standalone Local HTML mode)
+    const btnImportJson = document.getElementById('btnImportJson');
+    const localJsonFileInput = document.getElementById('localJsonFileInput');
+    if (btnImportJson && localJsonFileInput) {
+      btnImportJson.addEventListener('click', () => {
+        localJsonFileInput.value = '';
+        localJsonFileInput.click();
+      });
+      localJsonFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !parsed.categories) {
+              throw new Error('Invalid screener_results.json schema');
+            }
+            window.__EMBEDDED_SCREENER_DATA__ = parsed;
+            state.data = parsed;
+            updateHeaderMeta();
+            updateCategoryTabBadges();
+            renderCurrentView();
+            showToast(`นำเข้าข้อมูล ${file.name} เรียบร้อย`, 'success');
+          } catch (err) {
+            console.error('Failed to import local JSON:', err);
+            showToast('ไฟล์ JSON ไม่ถูกต้อง (ต้องเป็น screener_results.json ของ Dip Hunter)', 'error');
+          }
+        };
+        reader.onerror = () => {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ที่เลือกได้', 'error');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
 
-    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
-      if (!state.deferredInstallPrompt) return;
-      state.deferredInstallPrompt.prompt();
-      const choice = await state.deferredInstallPrompt.userChoice;
-      if (choice?.outcome === 'accepted') {
-        showToast('กำลังติดตั้ง Dip Hunter PWA...', 'success');
-      }
-      state.deferredInstallPrompt = null;
-      document.getElementById('btnInstallPwa').classList.add('hidden');
-    });
+    // PWA Install Prompt (disabled in standalone local HTML mode)
+    const btnInstallPwa = document.getElementById('btnInstallPwa');
+    if (btnInstallPwa && !window.__LOCAL_STANDALONE__) {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        btnInstallPwa.classList.remove('hidden');
+      });
+
+      btnInstallPwa.addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        const choice = await state.deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          showToast('กำลังติดตั้ง Dip Hunter PWA...', 'success');
+        }
+        state.deferredInstallPrompt = null;
+        btnInstallPwa.classList.add('hidden');
+      });
+    }
   }
 
   // =========================================================================
@@ -1753,12 +1805,17 @@
 
   function init() {
     applyTheme(state.settings.theme);
-    document.getElementById('navStockAlertLink').href = state.settings.alertAppUrl;
+    const navAlertLink = document.getElementById('navStockAlertLink');
+    if (navAlertLink) navAlertLink.href = state.settings.alertAppUrl;
     syncFilterControlsUI();
     bindEvents();
     loadScreenerData(false);
 
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    if (
+      !window.__LOCAL_STANDALONE__ &&
+      'serviceWorker' in navigator &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });

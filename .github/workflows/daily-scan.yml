@@ -64,15 +64,19 @@ jobs:
               print(f'{key}: total_scanned={cat.get(\"total_scanned\")}, strict={cat.get(\"strict_count\")}, items={len(cat.get(\"items\", []))}')
           "
 
-      - name: Commit & Push updated screener_results.json
+      - name: Build standalone local Chrome HTML
+        run: |
+          python scripts/build_local_html.py --data data/screener_results.json --output dip-hunter-local.html
+
+      - name: Commit & Push updated screener_results.json and local HTML
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet data/screener_results.json; then
-            echo "No changes in data/screener_results.json — skipping commit."
+          if git diff --quiet data/screener_results.json dip-hunter-local.html; then
+            echo "No changes in data/screener_results.json or dip-hunter-local.html — skipping commit."
           else
-            git add data/screener_results.json
+            git add data/screener_results.json dip-hunter-local.html
             SCAN_DATE=$(TZ='Asia/Bangkok' date '+%Y-%m-%d %H:%M ICT')
-            git commit -m "chore(data): update daily dip scan ($SCAN_DATE)"
+            git commit -m "chore(data): update daily dip scan & local HTML ($SCAN_DATE)"
             git push
           fi
