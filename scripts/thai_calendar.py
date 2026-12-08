@@ -37,10 +37,17 @@ def check_thai_trading_day(target_date: dt.date | None = None) -> tuple[bool, st
 
 
 def detect_session(now_ict: dt.datetime | None = None) -> str:
-    """Auto-detect Thai market report session based on ICT clock."""
+    """Auto-detect Thai market report session (+30m after open/close) based on ICT clock."""
     if now_ict is None:
         now_ict = dt.datetime.now(ICT_TZ)
-    return "morning" if now_ict.hour < 14 else "close"
+    hour = now_ict.hour
+    if hour < 12:
+        return "morning"
+    if hour < 14:
+        return "midday"
+    if hour < 16:
+        return "afternoon"
+    return "close"
 
 
 def main() -> int:

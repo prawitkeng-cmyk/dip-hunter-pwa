@@ -61,8 +61,12 @@ class TestMarketCalendars(unittest.TestCase):
 
     def test_detect_session(self) -> None:
         morning = dt.datetime(2026, 12, 8, 10, 30, tzinfo=th_cal.ICT_TZ)
+        midday = dt.datetime(2026, 12, 8, 13, 0, tzinfo=th_cal.ICT_TZ)
+        afternoon = dt.datetime(2026, 12, 8, 14, 30, tzinfo=th_cal.ICT_TZ)
         close = dt.datetime(2026, 12, 8, 17, 0, tzinfo=th_cal.ICT_TZ)
         self.assertEqual(th_cal.detect_session(morning), "morning")
+        self.assertEqual(th_cal.detect_session(midday), "midday")
+        self.assertEqual(th_cal.detect_session(afternoon), "afternoon")
         self.assertEqual(th_cal.detect_session(close), "close")
 
 

@@ -47,26 +47,42 @@ THAI_MONTHS_SHORT = [
 SESSION_META: dict[str, dict[str, str]] = {
     "morning": {
         "badge": "รอบเช้า • เปิดตลาด +30 นาที (10:30 น.)",
-        "badge_us": "รอบเปิดตลาดสหรัฐฯ +30 นาที (10:00 ET)",
+        "badge_us": "รอบเปิดตลาดสหรัฐฯ • 22:00 น. ICT",
         "short": "Morning",
         "email_th": "รอบเช้า 10:30 น.",
-        "email_us": "เปิดตลาด US +30 นาที",
+        "email_us": "รอบเปิดตลาด US 22:00 น.",
         "accent": "#0284c7",
+    },
+    "midday": {
+        "badge": "รอบปิดเช้า • พักเที่ยง +30 นาที (13:00 น.)",
+        "badge_us": "รอบกลางวัน • สรุปตลาดสหรัฐฯ",
+        "short": "Midday",
+        "email_th": "รอบปิดเช้า 13:00 น.",
+        "email_us": "รอบกลางวัน US",
+        "accent": "#0891b2",
+    },
+    "afternoon": {
+        "badge": "รอบเปิดบ่าย • ตลาดเปิด +30 นาที (14:30 น.)",
+        "badge_us": "รอบบ่าย • สรุปตลาดสหรัฐฯ",
+        "short": "Afternoon",
+        "email_th": "รอบเปิดบ่าย 14:30 น.",
+        "email_us": "รอบบ่าย US",
+        "accent": "#2563eb",
     },
     "close": {
         "badge": "รอบเย็น • ปิดตลาด +30 นาที (17:00 น.)",
-        "badge_us": "รอบปิดตลาดสหรัฐฯ +30 นาที (16:30 ET)",
+        "badge_us": "รอบสรุปปิดตลาดสหรัฐฯ • 06:00 น. ICT",
         "short": "Close",
         "email_th": "รอบเย็น 17:00 น.",
-        "email_us": "ปิดตลาด US +30 นาที",
+        "email_us": "รอบสรุปปิดตลาด US 06:00 น.",
         "accent": "#0f766e",
     },
     "daily": {
-        "badge": "รอบประจำวัน • อัปเดต NAV ล่าสุด (08:00 น.)",
-        "badge_us": "รอบประจำวัน • อัปเดตข้อมูลล่าสุด",
+        "badge": "รอบค่ำประจำวัน • NAV ล่าสุด 20:30 น. (ตัดรอบ 15:30 น.)",
+        "badge_us": "รอบบ่ายประจำวัน • อัปเดตวันถัดไป 14:00 น. (ตัดรอบ 15:30 น.)",
         "short": "Daily",
-        "email_th": "รอบประจำวัน (NAV ล่าสุด)",
-        "email_us": "รอบประจำวัน",
+        "email_th": "รอบค่ำ 20:30 น. (NAV ล่าสุด • ตัดรอบ 15:30 น.)",
+        "email_us": "รอบบ่าย 14:00 น. (วันถัดไป • ตัดรอบ 15:30 น.)",
         "accent": "#7c3aed",
     },
     "manual": {
@@ -785,9 +801,9 @@ def main() -> int:
     parser.add_argument(
         "--session",
         type=str,
-        choices=["morning", "close", "daily", "manual"],
+        choices=["morning", "midday", "afternoon", "close", "daily", "manual"],
         default="morning",
-        help="Market session label (morning/close/daily/manual)",
+        help="Market session label (morning/midday/afternoon/close/daily/manual)",
     )
     parser.add_argument(
         "--output",

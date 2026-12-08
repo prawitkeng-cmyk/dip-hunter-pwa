@@ -2,9 +2,9 @@ name: Thai Stocks PDF Report (SET)
 
 on:
   schedule:
-    # Mon-Fri 10:30 ICT (SET open + 30 min) = 03:30 UTC
+    # SET Morning Open (10:00) + 30 min = 10:30 ICT (03:30 UTC)
     - cron: '30 3 * * 1-5'
-    # Mon-Fri 17:00 ICT (SET close + 30 min) = 10:00 UTC
+    # SET Afternoon Close (16:30) + 30 min = 17:00 ICT (10:00 UTC)
     - cron: '0 10 * * 1-5'
   workflow_dispatch:
     inputs:
@@ -16,6 +16,8 @@ on:
         options:
           - 'auto'
           - 'morning'
+          - 'midday'
+          - 'afternoon'
           - 'close'
           - 'manual'
       force_run:
@@ -36,7 +38,7 @@ on:
           - 'true'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: thai-stocks-pdf-report
@@ -104,6 +106,10 @@ jobs:
           DATE_ICT=$(TZ='Asia/Bangkok' date '+%Y-%m-%d')
           if [ "$SESSION" = "morning" ]; then
             TAG="Morning"
+          elif [ "$SESSION" = "midday" ]; then
+            TAG="Midday"
+          elif [ "$SESSION" = "afternoon" ]; then
+            TAG="Afternoon"
           elif [ "$SESSION" = "close" ]; then
             TAG="Close"
           else
@@ -155,3 +161,22 @@ jobs:
             --category thai_stocks \
             --session "${{ steps.meta.outputs.session }}" \
             $DRY_FLAG
+
+      - name: Record dispatched output in data/notification_log.json
+        if: steps.calendar.outputs.should_run == 'true' && (github.event.inputs.dry_run || 'false') != 'true'
+        run: |
+          python scripts/log_notification.py \
+            --category thai_stocks \
+            --channel "PDF Email" \
+            --session "${{ steps.meta.outputs.session }}" \
+            --status sent \
+            --scan-json /tmp/thai_stocks_scan.json \
+            --pdf-filename "$(basename "${{ steps.meta.outputs.pdf_path }}")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notification_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(log): record thai_stocks PDF email dispatch"
+            git pull --rebase || true
+            git push
+          fi

@@ -78,7 +78,13 @@ def detect_session(market: str = "th", now: dt.datetime | None = None) -> str:
         now_et = now.astimezone(US_TZ) if now else dt.datetime.now(US_TZ)
         return "morning" if now_et.hour < 14 else "close"
     now_th = now.astimezone(TH_TZ) if now else dt.datetime.now(TH_TZ)
-    return "morning" if now_th.hour < 14 else "close"
+    if now_th.hour < 12:
+        return "morning"
+    if now_th.hour < 14:
+        return "midday"
+    if now_th.hour < 16:
+        return "afternoon"
+    return "close"
 
 
 def main() -> int:

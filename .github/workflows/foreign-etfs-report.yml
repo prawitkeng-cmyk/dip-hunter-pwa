@@ -2,24 +2,22 @@ name: Foreign ETFs PDF Report (US ETFs)
 
 on:
   schedule:
-    # US Market Open + 35 min = 10:05 America/New_York (14:05 UTC in EDT / 15:05 UTC in EST)
-    - cron: '5 14,15 * * 1-5'
-    # US Market Close + 35 min = 16:35 America/New_York (20:35 UTC in EDT / 21:35 UTC in EST)
-    - cron: '35 20,21 * * 1-5'
+    # Mon-Fri 14:00 ICT (Next-day Foreign Fund/ETF price update before 15:30 ICT cut-off) = 07:00 UTC
+    - cron: '0 7 * * 1-5'
   workflow_dispatch:
     inputs:
       session:
         description: 'Report session label'
         required: false
-        default: 'auto'
+        default: 'daily'
         type: choice
         options:
-          - 'auto'
+          - 'daily'
           - 'morning'
           - 'close'
           - 'manual'
       force_run:
-        description: 'Run even on US holidays / weekends / outside DST window'
+        description: 'Run even on Thai holidays / weekends'
         required: false
         default: 'false'
         type: choice
@@ -36,7 +34,7 @@ on:
           - 'true'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: foreign-etfs-pdf-report
@@ -76,20 +74,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-report.txt
 
-      - name: Check US trading day & EST/EDT DST window
+      - name: Check Thai trading day (before 15:30 ICT fund cut-off)
         id: calendar
         run: |
           set +e
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            python scripts/market_calendar.py --market us --check-dst-window
-          else
-            python scripts/market_calendar.py --market us
-          fi
+          python scripts/thai_calendar.py
           CODE=$?
           set -e
           FORCE="${{ github.event.inputs.force_run || 'false' }}"
           if [ "$CODE" -ne 0 ] && [ "$FORCE" != "true" ]; then
-            echo "Not a US trading day or outside DST window — skipping report."
+            echo "Not a Thai trading day — skipping report."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_run=true" >> "$GITHUB_OUTPUT"
@@ -99,14 +93,11 @@ jobs:
         if: steps.calendar.outputs.should_run == 'true'
         id: meta
         run: |
-          INPUT_SESSION="${{ github.event.inputs.session || 'auto' }}"
-          if [ "$INPUT_SESSION" = "auto" ]; then
-            SESSION=$(python scripts/market_calendar.py --market us --print-session)
-          else
-            SESSION="$INPUT_SESSION"
-          fi
+          SESSION="${{ github.event.inputs.session || 'daily' }}"
           DATE_ICT=$(TZ='Asia/Bangkok' date '+%Y-%m-%d')
-          if [ "$SESSION" = "morning" ]; then
+          if [ "$SESSION" = "daily" ]; then
+            TAG="Daily"
+          elif [ "$SESSION" = "morning" ]; then
             TAG="Open"
           elif [ "$SESSION" = "close" ]; then
             TAG="Close"
@@ -159,3 +150,22 @@ jobs:
             --category foreign_etfs \
             --session "${{ steps.meta.outputs.session }}" \
             $DRY_FLAG
+
+      - name: Record dispatched output in data/notification_log.json
+        if: steps.calendar.outputs.should_run == 'true' && (github.event.inputs.dry_run || 'false') != 'true'
+        run: |
+          python scripts/log_notification.py \
+            --category foreign_etfs \
+            --channel "PDF Email" \
+            --session "${{ steps.meta.outputs.session }}" \
+            --status sent \
+            --scan-json /tmp/foreign_etfs_scan.json \
+            --pdf-filename "$(basename "${{ steps.meta.outputs.pdf_path }}")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notification_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(log): record foreign_etfs PDF email dispatch"
+            git pull --rebase || true
+            git push
+          fi

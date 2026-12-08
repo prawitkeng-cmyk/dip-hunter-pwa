@@ -212,7 +212,7 @@ def main() -> int:
     parser.add_argument(
         "--session",
         type=str,
-        choices=["morning", "close", "daily", "manual"],
+        choices=["morning", "midday", "afternoon", "close", "daily", "manual"],
         default="morning",
     )
     parser.add_argument(

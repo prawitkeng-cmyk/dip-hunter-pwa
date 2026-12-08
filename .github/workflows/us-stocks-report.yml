@@ -2,10 +2,10 @@ name: US Stocks PDF Report (S&P500 / Nasdaq100)
 
 on:
   schedule:
-    # US Market Open + 30 min = 10:00 America/New_York (14:00 UTC in EDT / 15:00 UTC in EST)
-    - cron: '0 14,15 * * 1-5'
-    # US Market Close + 30 min = 16:30 America/New_York (20:30 UTC in EDT / 21:30 UTC in EST)
-    - cron: '30 20,21 * * 1-5'
+    # US Market Open + 30 min = 22:00 ICT (15:00 UTC, Mon-Fri)
+    - cron: '0 15 * * 1-5'
+    # US Market Close summary = 06:00 ICT next morning (23:00 UTC, Mon-Fri US trading day)
+    - cron: '0 23 * * 1-5'
   workflow_dispatch:
     inputs:
       session:
@@ -36,7 +36,7 @@ on:
           - 'true'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: us-stocks-pdf-report
@@ -76,20 +76,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-report.txt
 
-      - name: Check US trading day & EST/EDT DST window
+      - name: Check US trading day (skip weekends & NYSE holidays)
         id: calendar
         run: |
           set +e
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            python scripts/market_calendar.py --market us --check-dst-window
-          else
-            python scripts/market_calendar.py --market us
-          fi
+          python scripts/market_calendar.py --market us
           CODE=$?
           set -e
           FORCE="${{ github.event.inputs.force_run || 'false' }}"
           if [ "$CODE" -ne 0 ] && [ "$FORCE" != "true" ]; then
-            echo "Not a US trading day or outside DST window — skipping report."
+            echo "Not a US trading day — skipping report."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_run=true" >> "$GITHUB_OUTPUT"
@@ -159,3 +155,22 @@ jobs:
             --category us_stocks \
             --session "${{ steps.meta.outputs.session }}" \
             $DRY_FLAG
+
+      - name: Record dispatched output in data/notification_log.json
+        if: steps.calendar.outputs.should_run == 'true' && (github.event.inputs.dry_run || 'false') != 'true'
+        run: |
+          python scripts/log_notification.py \
+            --category us_stocks \
+            --channel "PDF Email" \
+            --session "${{ steps.meta.outputs.session }}" \
+            --status sent \
+            --scan-json /tmp/us_stocks_scan.json \
+            --pdf-filename "$(basename "${{ steps.meta.outputs.pdf_path }}")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notification_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(log): record us_stocks PDF email dispatch"
+            git pull --rebase || true
+            git push
+          fi

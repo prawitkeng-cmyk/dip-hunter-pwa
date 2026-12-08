@@ -116,12 +116,12 @@ git push -u origin main
 
 ระบบจะสแกนแต่ละหมวดแยกกัน สร้างไฟล์ **PDF หน้าเดียว (Top 10 + แผนราคา แนวรับ / Stop Loss / เป้าขาย)** และส่งเข้าอีเมลให้อัตโนมัติเฉพาะวันทำการของตลาดนั้นๆ (ข้ามวันเสาร์-อาทิตย์และวันหยุดตลาดอัตโนมัติ รวมถึงปรับเวลา DST ตลาดสหรัฐฯ อัตโนมัติ):
 
-| หมวดหมู่ | Workflow | ตารางเวลาส่งอัตโนมัติ (เวลาไทย ICT) |
+| หมวดหมู่ | Workflow | ตารางเวลาส่งอัตโนมัติ (เวลาตลาด +30 นาที • เวลาไทย ICT) |
 | :--- | :--- | :--- |
-| **🇹🇭 หุ้นไทย (SET100)** | [`thai-stocks-report.yml`](.github/workflows/thai-stocks-report.yml) | จันทร์–ศุกร์ **10:30 น.** (เปิด +30 นาที) & **17:00 น.** (ปิด +30 นาที) |
-| **🇺🇸 หุ้นนอก (US Stocks)** | [`us-stocks-report.yml`](.github/workflows/us-stocks-report.yml) | จันทร์–ศุกร์ **10:00 ET** (21:00 / 22:00 น.) & **16:30 ET** (03:30 / 04:30 น.) |
-| **🌍 กองทุนนอก (US ETFs)** | [`foreign-etfs-report.yml`](.github/workflows/foreign-etfs-report.yml) | จันทร์–ศุกร์ **10:05 ET** (21:05 / 22:05 น.) & **16:35 ET** (03:35 / 04:35 น.) |
-| **🏛️ กองทุนไทย (NAV)** | [`thai-funds-report.yml`](.github/workflows/thai-funds-report.yml) | จันทร์–ศุกร์ **08:00 น.** (วันละ 1 รอบหลังอัปเดต NAV ล่าสุด) |
+| **🇹🇭 หุ้นไทย (SET100)** | [`thai-stocks-report.yml`](.github/workflows/thai-stocks-report.yml) | จันทร์–ศุกร์ วันละ 2 ครั้ง: **10:30 น.** (เปิดตลาด +30 นาที) & **17:00 น.** (ปิดตลาด +30 นาที) |
+| **🇺🇸 หุ้นอเมริกา (US Stocks)** | [`us-stocks-report.yml`](.github/workflows/us-stocks-report.yml) | จันทร์–ศุกร์ วันละ 2 ครั้ง: **22:00 น.** (เปิดตลาด +30 นาที) & **06:00 น.** (สรุปเช้าหลังตลาดปิด) |
+| **🌍 กองทุนนอก (Foreign ETFs)** | [`foreign-etfs-report.yml`](.github/workflows/foreign-etfs-report.yml) | อัปเดตวันละ 1 ครั้ง (ช่วงสาย/บ่ายวันถัดไป) → จันทร์–ศุกร์ **14:00 น.** (ก่อนเวลาตัดรอบซื้อขาย **15:30 น.**) |
+| **🏛️ กองทุนไทย (NAV)** | [`thai-funds-report.yml`](.github/workflows/thai-funds-report.yml) | อัปเดตวันละ 1 ครั้ง (ช่วงค่ำ) → จันทร์–ศุกร์ **20:30 น.** (หลัง NAV ค่ำ +30 นาที • ยึดตัดรอบซื้อขาย **15:30 น.**) |
 
 ### วิธีตั้งค่า GitHub Secrets เพื่อเปิดใช้งานการส่งอีเมล (ทำครั้งเดียว)
 1. เปิด **2-Step Verification** ในบัญชี Google ของคุณ แล้วสร้าง **App Password** ที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (ตั้งชื่อเช่น `Dip Hunter GitHub`) จะได้รหัสผ่าน 16 ตัวอักษร

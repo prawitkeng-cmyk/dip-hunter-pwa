@@ -1,7 +1,8 @@
-const CACHE_NAME = 'dip-hunter-pwa-v3';
+const CACHE_NAME = 'dip-hunter-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
+  './workflow.html',
   './styles.css?v=3',
   './app.js?v=3',
   './manifest.json?v=2',
@@ -11,7 +12,8 @@ const APP_SHELL = [
   './icon-maskable-512.png?v=2',
   './apple-touch-icon.png?v=2',
   './favicon-32.png?v=2',
-  './data/screener_results.json'
+  './data/screener_results.json',
+  './data/notification_log.json'
 ];
 
 self.addEventListener('install', (event) => {

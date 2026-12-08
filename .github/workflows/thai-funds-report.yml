@@ -2,8 +2,8 @@ name: Thai Mutual Funds PDF Report (NAV)
 
 on:
   schedule:
-    # Mon-Fri 08:00 ICT (after previous-day NAVs settle, before market open) = 01:00 UTC
-    - cron: '0 1 * * 1-5'
+    # Mon-Fri 20:30 ICT (Evening NAV update + 30 min; Cut-off 15:30 ICT) = 13:30 UTC
+    - cron: '30 13 * * 1-5'
   workflow_dispatch:
     inputs:
       session:
@@ -32,7 +32,7 @@ on:
           - 'true'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: thai-funds-pdf-report
@@ -142,3 +142,22 @@ jobs:
             --category thai_funds \
             --session "${{ steps.meta.outputs.session }}" \
             $DRY_FLAG
+
+      - name: Record dispatched output in data/notification_log.json
+        if: steps.calendar.outputs.should_run == 'true' && (github.event.inputs.dry_run || 'false') != 'true'
+        run: |
+          python scripts/log_notification.py \
+            --category thai_funds \
+            --channel "PDF Email" \
+            --session "daily" \
+            --status sent \
+            --scan-json /tmp/thai_funds_scan.json \
+            --pdf-filename "$(basename "${{ steps.meta.outputs.pdf_path }}")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notification_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(log): record thai_funds PDF email dispatch"
+            git pull --rebase || true
+            git push
+          fi

@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="description" content="Dip Hunter PWA — AI Workflow Automation Architecture & Interactive Command Center" />
+  <title>Dip Hunter — AI Workflow Automation</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #090d16;
+      --bg-surface: #111827;
+      --bg-subtle: #172033;
+      --bg-elevated: #1c2740;
+      --border-color: #223047;
+      --border-strong: #2f415e;
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #2563eb;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #a855f7;
+      --purple-bright: #c084fc;
+      --purple-soft: rgba(168, 85, 247, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+
+      --font-ui: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* ===== TOP NAVIGATION ===== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .top-accent-line {
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #38bdf8, #10b981, #a855f7);
+    }
+    .nav-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-live {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+    .brand-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .switch-btn:hover { color: var(--text-main); }
+    .switch-btn.active {
+      background: var(--bg-elevated);
+      color: var(--sky);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--sky);
+    }
+    .btn-run {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #021a12;
+      font-weight: 700;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+    }
+    .btn-run:hover {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.48);
+    }
+    .btn-run.running {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: #fbbf24;
+      color: #1c1002;
+    }
+
+    /* ===== WORKSPACE LAYOUT (OPTION 1: CANVAS + INSPECTOR) ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      height: calc(100vh - 63px);
+      min-height: 620px;
+      overflow: hidden;
+    }
+
+    .canvas-shell {
+      position: relative;
+      background-color: #070b13;
+      background-image: radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .canvas-pill {
+      pointer-events: auto;
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .zoom-controls {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { background: var(--bg-elevated); color: var(--text-main); }
+    .zoom-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 6px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .canvas-viewport {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px 60px 24px;
+      cursor: grab;
+    }
+    .canvas-viewport:active { cursor: grabbing; }
+
+    .workflow-stage {
+      position: relative;
+      width: 1390px;
+      height: 610px;
+      transform-origin: center center;
+      transition: transform 0.2s ease-out;
+      flex-shrink: 0;
+    }
+
+    /* Stage 6: Live Alerted Stocks Cards on Canvas */
+    .wf-node.alert-card {
+      width: 226px;
+      border-color: rgba(16, 185, 129, 0.48);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.11) 0%, rgba(17, 24, 39, 0.96) 60%);
+      padding: 9px 11px;
+    }
+    .wf-node.alert-card:hover,
+    .wf-node.alert-card.selected {
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28), 0 12px 28px rgba(16, 185, 129, 0.22);
+    }
+    .alert-picks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 5px 0 6px 0;
+    }
+    .alert-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid rgba(34, 48, 71, 0.9);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .alert-sym { font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
+    .alert-pb { color: #fb7185; font-size: 10px; }
+    .alert-score { font-weight: 700; color: var(--emerald-bright); }
+
+    /* SVG Cables Layer */
+    .cables-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .cable-base {
+      fill: none;
+      stroke: #1e293b;
+      stroke-width: 2.5;
+    }
+    .cable-flow {
+      fill: none;
+      stroke: url(#gradCyan);
+      stroke-width: 2.5;
+      stroke-dasharray: 8 8;
+      animation: flowDash 1.6s linear infinite;
+      opacity: 0.72;
+      transition: opacity 0.3s, stroke-width 0.3s;
+    }
+    .cable-flow.emerald { stroke: url(#gradEmerald); }
+    .cable-flow.purple { stroke: url(#gradPurple); }
+    .cable-flow.active-pulse {
+      stroke-width: 4;
+      opacity: 1;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.9));
+      animation-duration: 0.65s;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -32; }
+    }
+
+    /* Stage Column Headers */
+    .stage-label {
+      position: absolute;
+      top: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* Workflow Node Cards */
+    .wf-node {
+      position: absolute;
+      width: 174px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      user-select: none;
+    }
+    .wf-node:hover {
+      transform: translateY(-3px);
+      border-color: var(--sky);
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.18);
+    }
+    .wf-node.selected {
+      border-color: var(--sky);
+      background: #131e33;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 12px 32px rgba(56, 189, 248, 0.24);
+    }
+    .wf-node.sim-active {
+      border-color: var(--emerald-bright) !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.35), 0 0 28px rgba(16, 185, 129, 0.5) !important;
+      transform: scale(1.03);
+    }
+    .wf-node.sim-done .node-status-dot {
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+    }
+
+    .wf-node.hero-engine {
+      width: 210px;
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.16) 0%, #111827 65%);
+      box-shadow: 0 0 34px rgba(16, 185, 129, 0.22);
+    }
+    .wf-node.hero-engine.selected {
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 0 40px rgba(16, 185, 129, 0.38);
+    }
+
+    /* Connection Ports */
+    .port {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--sky);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .port.in { left: -6px; }
+    .port.out { right: -6px; border-color: var(--emerald-bright); }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .node-icon-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .node-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .icon-amber { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid rgba(245,158,11,0.3); }
+    .icon-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid rgba(56,189,248,0.3); }
+    .icon-emerald { background: var(--emerald-soft); color: var(--emerald-bright); border: 1px solid rgba(16,185,129,0.35); }
+    .icon-purple { background: var(--purple-soft); color: var(--purple-bright); border: 1px solid rgba(168,85,247,0.35); }
+
+    .node-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .node-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .node-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-bottom: 7px;
+    }
+    .node-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(34, 48, 71, 0.8);
+      font-size: 10px;
+    }
+    .node-tag {
+      font-family: var(--font-mono);
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .node-tag.emerald { color: var(--emerald-bright); background: var(--emerald-soft); }
+    .node-tag.amber { color: var(--amber-bright); background: var(--amber-soft); }
+    .node-tag.purple { color: var(--purple-bright); background: var(--purple-soft); }
+    .node-drill {
+      color: var(--text-muted);
+      font-size: 10px;
+      transition: color 0.2s;
+    }
+    .wf-node:hover .node-drill { color: var(--sky); }
+
+    /* Mini Live Log Bar at bottom of canvas */
+    .canvas-bottom-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 8, 15, 0.92);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 11.5px;
+    }
+    .mini-log-text {
+      font-family: var(--font-mono);
+      color: var(--emerald-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* ===== RIGHT SIDEBAR: NODE INSPECTOR ===== */
+    .inspector {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .inspector-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(23, 32, 51, 0.55);
+    }
+    .inspector-head h2 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .insp-hero {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .insp-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .insp-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .insp-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .insp-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-box {
+      background: #0b1120;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .metric-k { font-size: 10.5px; color: var(--text-muted); }
+    .metric-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--emerald-bright); margin-top: 2px; }
+
+    .insp-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .insp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .insp-list li {
+      background: rgba(11, 17, 32, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .insp-list li strong { color: var(--text-main); }
+
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: #05080f;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-color);
+      background: rgba(11, 17, 32, 0.85);
+    }
+    .btn-command {
+      width: 100%;
+      justify-content: center;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      border-color: var(--sky);
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
+    }
+    .btn-command:hover {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      transform: translateY(-1px);
+    }
+
+    /* ===== OPTION 2: AI AGENT COMMAND CENTER (DETAIL VIEW / MODAL) ===== */
+    .command-view {
+      display: none;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 20px 36px 20px;
+      animation: fadeIn 0.22s ease-out;
+    }
+    .command-view.active { display: block; }
+    .workspace.hidden { display: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top 5-Step Pipeline Stepper */
+    .stepper-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .step-item {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .step-item:hover { border-color: var(--sky); background: var(--bg-subtle); }
+    .step-item.active {
+      border-color: var(--sky);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), var(--bg-surface));
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.16);
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 3px;
+    }
+    .step-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .step-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* 3-Panel Command Grid */
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .cmd-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .cmd-panel.highlight {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 12px 32px rgba(56, 189, 248, 0.12);
+    }
+    .cmd-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .cmd-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Panel 1: Auto-Schedule Matrix */
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sched-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s;
+    }
+    .sched-card:hover { border-color: var(--border-strong); }
+    .sched-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sched-market { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .sched-times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .time-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #0b1120;
+      border: 1px solid var(--border-strong);
+      color: var(--sky);
+    }
+    .time-pill.emerald { color: var(--emerald-bright); border-color: rgba(16,185,129,0.35); }
+    .time-pill.amber { color: var(--amber-bright); border-color: rgba(245,158,11,0.35); }
+    .sched-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .btn-mini {
+      padding: 3px 9px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: var(--sky-soft);
+      color: var(--sky);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-weight: 500;
+    }
+    .btn-mini:hover { background: rgba(56, 189, 248, 0.26); }
+
+    /* Panel 2: Interactive Dip Score Simulator */
+    .sim-top-gauge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #0b1120;
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      padding: 13px 15px;
+    }
+    .gauge-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+    .gauge-svg { transform: rotate(-90deg); width: 96px; height: 96px; }
+    .gauge-bg { fill: none; stroke: #1e293b; stroke-width: 9; }
+    .gauge-fg {
+      fill: none;
+      stroke: var(--emerald-bright);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 251.2;
+      stroke-dashoffset: 35;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.3s ease;
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .gauge-num { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--text-main); line-height: 1; }
+    .gauge-den { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .sim-verdict { flex: 1; }
+    .verdict-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .verdict-strict { background: var(--emerald-soft); color: var(--emerald-bright); border: 1px solid rgba(16,185,129,0.45); }
+    .verdict-relaxed { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid rgba(245,158,11,0.45); }
+    .verdict-miss { background: var(--rose-soft); color: #fb7185; border: 1px solid rgba(244,63,94,0.45); }
+    .verdict-desc { font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .slider-row {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .slider-label { color: var(--text-secondary); font-weight: 500; }
+    .slider-val { font-family: var(--font-mono); font-weight: 700; color: var(--sky); }
+    .slider-pts { font-family: var(--font-mono); font-size: 10.5px; color: var(--emerald-bright); margin-left: 6px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .seg-group.four { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn {
+      padding: 5px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #0b1120;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-bright);
+      color: var(--emerald-bright);
+      font-weight: 600;
+    }
+
+    /* Panel 3: Terminal Log */
+    .terminal-box {
+      flex: 1;
+      min-height: 360px;
+      max-height: 490px;
+      background: #05080f;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-line { word-break: break-word; }
+    .log-ts { color: #64748b; margin-right: 6px; }
+    .log-info { color: var(--sky); }
+    .log-ok { color: var(--emerald-bright); }
+    .log-warn { color: var(--amber-bright); }
+    .log-purple { color: var(--purple-bright); }
+
+    /* Live Snapshot Strip inside Command Center */
+    .live-strip {
+      margin-top: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .live-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .live-card-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .live-card-val { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .live-card-sub { font-size: 11px; color: var(--emerald-bright); margin-top: 2px; }
+
+    /* Today's Dispatched Outputs Panel */
+    .dispatch-panel {
+      margin-top: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dispatch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .dispatch-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dispatch-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .dispatch-filters {
+      display: inline-flex;
+      gap: 5px;
+      background: #0b1120;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .disp-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .disp-filter-btn.active {
+      background: var(--bg-elevated);
+      color: var(--sky);
+      font-weight: 600;
+    }
+    .dispatch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dispatch-row {
+      display: grid;
+      grid-template-columns: 92px 175px 115px 1fr 118px;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 12px;
+      transition: border-color 0.2s;
+    }
+    .dispatch-row:hover { border-color: var(--border-strong); }
+    .dispatch-row.is-sent { border-left: 3px solid var(--emerald-bright); }
+    .dispatch-row.is-upcoming { border-left: 3px solid var(--amber-bright); opacity: 0.85; }
+    .dispatch-row.is-sim { border-left: 3px solid var(--purple-bright); }
+    .disp-time { font-family: var(--font-mono); font-weight: 700; color: var(--sky); font-size: 12.5px; }
+    .disp-cat { font-weight: 600; color: var(--text-main); }
+    .disp-channel {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--purple-bright);
+      background: var(--purple-soft);
+      border: 1px solid rgba(168,85,247,0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .disp-summary { color: var(--text-secondary); line-height: 1.45; }
+    .disp-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .pick-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #0b1120;
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-bright);
+    }
+    .disp-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .disp-status.sent { background: var(--emerald-soft); color: var(--emerald-bright); border: 1px solid rgba(16,185,129,0.4); }
+    .disp-status.upcoming { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid rgba(245,158,11,0.35); }
+    .disp-status.sim { background: var(--purple-soft); color: var(--purple-bright); border: 1px solid rgba(168,85,247,0.4); }
+    @media (max-width: 960px) {
+      .dispatch-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .canvas-shell { height: 560px; }
+      .inspector {
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+      }
+      .command-grid { grid-template-columns: 1fr; }
+      .stepper-bar { grid-template-columns: repeat(2, 1fr); }
+      .live-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-inner { padding: 10px 12px; }
+      .stepper-bar { grid-template-columns: 1fr; }
+      .live-strip { grid-template-columns: 1fr; }
+      .canvas-pill span.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div class="top-accent-line"></div>
+    <div class="nav-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo">
+          <img src="icon-192.png?v=2" alt="Dip Hunter" onerror="this.style.display='none'; this.parentElement.textContent='⚡';" />
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>Dip Hunter • AI Workflow Automation</span>
+            <span class="chip-live"><span class="pulse-dot"></span><span id="liveStatusText">LIVE PIPELINE</span></span>
+          </div>
+          <div class="brand-meta" id="lastScanMeta">กำลังเชื่อมข้อมูลล่าสุดจาก data/screener_results.json...</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="view-switcher" role="tablist">
+          <button type="button" class="switch-btn active" id="tabCanvas" onclick="switchView('canvas')">
+            ⚡ Workflow Canvas
+          </button>
+          <button type="button" class="switch-btn" id="tabCommand" onclick="switchView('command')">
+            🎛️ Command Center
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-run" id="btnRunSim" onclick="runSimulation()">
+          ▶ Run Simulation
+        </button>
+
+        <a href="index.html" class="btn" title="กลับไปหน้า Dip Hunter Screener">
+          ← หน้า Screener
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: INTERACTIVE NODE CANVAS (OPTION 1) ==================== -->
+  <main class="workspace" id="viewCanvas">
+    <section class="canvas-shell">
+      <div class="canvas-toolbar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="canvas-pill">
+            <span>💡 คลิกที่ <strong>Node</strong> เพื่อดูรายละเอียดด้านขวา <span class="hide-sm">• ดับเบิลคลิกเพื่อเปิด <strong>Command Center</strong></span></span>
+          </div>
+          <button type="button" class="canvas-pill" id="canvasDispatchPill" onclick="openTodayOutputs()" style="cursor:pointer; border-color:rgba(16,185,129,0.45); color:#34d399; font-weight:600;">
+            📤 ส่งแจ้งเตือนวันนี้: <span class="mono" id="canvasSentCount">-</span> รายการ (คลิกดู) →
+          </button>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" onclick="adjustZoom(-0.1)" title="ย่อ">−</button>
+          <span class="zoom-val" id="zoomLabel">100%</span>
+          <button type="button" class="zoom-btn" onclick="adjustZoom(0.1)" title="ขยาย">+</button>
+          <button type="button" class="zoom-btn" onclick="fitCanvas()" title="พอดีหน้าจอ" style="width:auto; padding:0 8px; font-size:11px;">Fit</button>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="workflow-stage" id="workflowStage">
+          <!-- Stage Column Labels -->
+          <div class="stage-label" style="left: 16px; width: 174px;">1. Trigger</div>
+          <div class="stage-label" style="left: 226px; width: 174px;">2. Calendar Gate</div>
+          <div class="stage-label" style="left: 444px; width: 174px;">3. 4-Market Ingestion</div>
+          <div class="stage-label" style="left: 668px; width: 210px;">4. Quant AI Brain</div>
+          <div class="stage-label" style="left: 926px; width: 174px;">5. Auto Delivery</div>
+          <div class="stage-label" style="left: 1148px; width: 226px; color: #34d399;">6. หุ้นแจ้งเตือนวันนี้ (LIVE)</div>
+
+          <!-- Animated SVG Bezier Cables -->
+          <svg class="cables-svg" viewBox="0 0 1390 610">
+            <defs>
+              <linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+              <linearGradient id="gradEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+              <linearGradient id="gradPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+            </defs>
+
+            <!-- Cron -> Market Gate -->
+            <path class="cable-base" d="M 190 270 C 208 270, 208 270, 226 270" />
+            <path class="cable-flow" data-stage="1" d="M 190 270 C 208 270, 208 270, 226 270" />
+
+            <!-- Market Gate -> 4 Markets -->
+            <path class="cable-base" d="M 400 270 C 424 270, 420 92, 444 92" />
+            <path class="cable-flow" data-stage="2" d="M 400 270 C 424 270, 420 92, 444 92" />
+
+            <path class="cable-base" d="M 400 270 C 424 270, 420 210, 444 210" />
+            <path class="cable-flow" data-stage="2" d="M 400 270 C 424 270, 420 210, 444 210" />
+
+            <path class="cable-base" d="M 400 270 C 424 270, 420 330, 444 330" />
+            <path class="cable-flow" data-stage="2" d="M 400 270 C 424 270, 420 330, 444 330" />
+
+            <path class="cable-base" d="M 400 270 C 424 270, 420 448, 444 448" />
+            <path class="cable-flow" data-stage="2" d="M 400 270 C 424 270, 420 448, 444 448" />
+
+            <!-- 4 Markets -> 3-Gate Engine -->
+            <path class="cable-base" d="M 618 92 C 646 92, 642 248, 668 248" />
+            <path class="cable-flow emerald" data-stage="3" d="M 618 92 C 646 92, 642 248, 668 248" />
+
+            <path class="cable-base" d="M 618 210 C 646 210, 642 262, 668 262" />
+            <path class="cable-flow emerald" data-stage="3" d="M 618 210 C 646 210, 642 262, 668 262" />
+
+            <path class="cable-base" d="M 618 330 C 646 330, 642 278, 668 278" />
+            <path class="cable-flow emerald" data-stage="3" d="M 618 330 C 646 330, 642 278, 668 278" />
+
+            <path class="cable-base" d="M 618 448 C 646 448, 642 292, 668 292" />
+            <path class="cable-flow emerald" data-stage="3" d="M 618 448 C 646 448, 642 292, 668 292" />
+
+            <!-- 3-Gate Engine -> 4 Outputs -->
+            <path class="cable-base" d="M 878 270 C 902 270, 902 92, 926 92" />
+            <path class="cable-flow purple" data-stage="4" d="M 878 270 C 902 270, 902 92, 926 92" />
+
+            <path class="cable-base" d="M 878 270 C 902 270, 902 210, 926 210" />
+            <path class="cable-flow purple" data-stage="4" d="M 878 270 C 902 270, 902 210, 926 210" />
+
+            <path class="cable-base" d="M 878 270 C 902 270, 902 330, 926 330" />
+            <path class="cable-flow purple" data-stage="4" d="M 878 270 C 902 270, 902 330, 926 330" />
+
+            <path class="cable-base" d="M 878 270 C 902 270, 902 448, 926 448" />
+            <path class="cable-flow purple" data-stage="4" d="M 878 270 C 902 270, 902 448, 926 448" />
+
+            <!-- 4 Outputs -> 4 Live Alerted Stock Cards -->
+            <path class="cable-base" d="M 1100 92 C 1124 92, 1124 92, 1148 92" />
+            <path class="cable-flow emerald" data-stage="5" d="M 1100 92 C 1124 92, 1124 92, 1148 92" />
+
+            <path class="cable-base" d="M 1100 210 C 1124 210, 1124 240, 1148 240" />
+            <path class="cable-flow emerald" data-stage="5" d="M 1100 210 C 1124 210, 1124 240, 1148 240" />
+
+            <path class="cable-base" d="M 1100 330 C 1124 330, 1124 388, 1148 388" />
+            <path class="cable-flow emerald" data-stage="5" d="M 1100 330 C 1124 330, 1124 388, 1148 388" />
+
+            <path class="cable-base" d="M 1100 448 C 1124 448, 1124 536, 1148 536" />
+            <path class="cable-flow emerald" data-stage="5" d="M 1100 448 C 1124 448, 1124 536, 1148 536" />
+          </svg>
+
+          <!-- STAGE 1: CRON TRIGGER -->
+          <div class="wf-node" id="node-cron" style="left: 16px; top: 215px;" onclick="selectNode('cron')" ondblclick="openCommandForNode('cron')">
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-amber">⏰</div>
+                <div class="node-title">Cron Trigger</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">GitHub Actions 5 Workflows รันอัตโนมัติตามรอบตลาด</div>
+            <div class="node-footer">
+              <span class="node-tag amber">5 YAMLs</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <!-- STAGE 2: MARKET CALENDAR GATE -->
+          <div class="wf-node" id="node-calendar" style="left: 226px; top: 215px;" onclick="selectNode('calendar')" ondblclick="openCommandForNode('calendar')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-sky">📅</div>
+                <div class="node-title">Market Gate</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">ตรวจวันหยุด SET / NYSE และปรับเวลา DST อัตโนมัติ</div>
+            <div class="node-footer">
+              <span class="node-tag">Auto DST</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <!-- STAGE 3: 4 MARKETS -->
+          <div class="wf-node" id="node-us" style="left: 444px; top: 40px;" onclick="selectNode('us')" ondblclick="openCommandForNode('us')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-sky">🇺🇸</div>
+                <div class="node-title">US Stocks</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">S&amp;P 500 / Nasdaq 100 ผ่าน yfinance</div>
+            <div class="node-footer">
+              <span class="node-tag" id="badge-us">104 ตัว</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-th" style="left: 444px; top: 158px;" onclick="selectNode('th')" ondblclick="openCommandForNode('th')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-sky">🇹🇭</div>
+                <div class="node-title">Thai SET100</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">หุ้นไทยสภาพคล่องสูง (.BK) ผ่าน yfinance</div>
+            <div class="node-footer">
+              <span class="node-tag" id="badge-th">104 ตัว</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-etf" style="left: 444px; top: 278px;" onclick="selectNode('etf')" ondblclick="openCommandForNode('etf')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-sky">🌍</div>
+                <div class="node-title">Foreign ETFs</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">US Sector, Tech, Gold, Asia ETFs</div>
+            <div class="node-footer">
+              <span class="node-tag" id="badge-etf">55 ตัว</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-fund" style="left: 444px; top: 396px;" onclick="selectNode('fund')" ondblclick="openCommandForNode('fund')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-sky">🏛️</div>
+                <div class="node-title">Thai Funds</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">กองทุนรวมไทยผ่าน Finnomena v2 + SEC</div>
+            <div class="node-footer">
+              <span class="node-tag" id="badge-fund">68 กองทุน</span>
+              <span class="node-drill">เจาะลึก →</span>
+            </div>
+          </div>
+
+          <!-- STAGE 4: 3-GATE QUANT AI ENGINE (HERO NODE) -->
+          <div class="wf-node hero-engine selected" id="node-engine" style="left: 668px; top: 185px;" onclick="selectNode('engine')" ondblclick="openCommandForNode('engine')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🧠</div>
+                <div class="node-title">3-Gate AI Engine</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub" style="color:#cbd5e1;">
+              1. <strong>EMA 200</strong> (ดูทางขาขึ้น)<br/>
+              2. <strong>RSI 30–50</strong> (รอย่อสวย)<br/>
+              3. <strong>MACD</strong> (ลั่นไก + Stop Loss)<br/>
+              + Progressive Relaxed Filter
+            </div>
+            <div class="node-footer">
+              <span class="node-tag emerald" id="badge-engine">Dip Score 0–100</span>
+              <span class="node-drill" style="color:#34d399;">จำลองสูตร →</span>
+            </div>
+          </div>
+
+          <!-- STAGE 5: 4 DELIVERY CHANNELS -->
+          <div class="wf-node" id="node-pwa" style="left: 926px; top: 40px;" onclick="selectNode('pwa')" ondblclick="openCommandForNode('pwa')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-purple">📱</div>
+                <div class="node-title">Dip Hunter PWA</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">GitHub Pages + Service Worker Offline</div>
+            <div class="node-footer">
+              <span class="node-tag purple">Top 10 x 4</span>
+              <span class="node-drill">ดูรายละเอียด →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-json" style="left: 926px; top: 158px;" onclick="selectNode('json')" ondblclick="openCommandForNode('json')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-purple">📦</div>
+                <div class="node-title">JSON Snapshot</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">Auto-commit ลง Git repo ทุกวัน</div>
+            <div class="node-footer">
+              <span class="node-tag purple">Schema 2.0</span>
+              <span class="node-drill">ดูรายละเอียด →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-pdf" style="left: 926px; top: 278px;" onclick="selectNode('pdf')" ondblclick="openCommandForNode('pdf')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-purple">📧</div>
+                <div class="node-title">PDF Email Report</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">สรุป 1 หน้าพร้อมแนวรับ / Stop Loss</div>
+            <div class="node-footer">
+              <span class="node-tag purple">Gmail SMTP</span>
+              <span class="node-drill">ดูรายละเอียด →</span>
+            </div>
+          </div>
+
+          <div class="wf-node" id="node-line" style="left: 926px; top: 396px;" onclick="selectNode('line')" ondblclick="openCommandForNode('line')">
+            <div class="port in"></div>
+            <div class="port out"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🔔</div>
+                <div class="node-title">LINE OA / Sheets</div>
+              </div>
+              <div class="node-status-dot"></div>
+            </div>
+            <div class="node-sub">ซิงค์ Watchlist 1 คลิกเข้า stock-alert</div>
+            <div class="node-footer">
+              <span class="node-tag emerald">Apps Script</span>
+              <span class="node-drill">ดูรายละเอียด →</span>
+            </div>
+          </div>
+
+          <!-- STAGE 6: 4 LIVE ALERTED STOCK OUTPUT CARDS -->
+          <div class="wf-node alert-card" id="node-alert-us" style="left: 1148px; top: 28px;" onclick="selectAlertCategory('us_stocks')" ondblclick="openTodayOutputs()">
+            <div class="port in"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🇺🇸</div>
+                <div class="node-title">US Alerts (22:00/06:00)</div>
+              </div>
+              <div class="node-status-dot" style="background:#34d399;"></div>
+            </div>
+            <div class="alert-picks-list" id="canvas-picks-us">
+              <div class="alert-pick-row"><span class="alert-sym">กำลังโหลด...</span></div>
+            </div>
+            <div class="node-footer">
+              <span class="node-tag emerald" id="canvas-alert-stat-us">Top 10</span>
+              <span class="node-drill" style="color:#34d399;">ดูครบ 10 ตัว →</span>
+            </div>
+          </div>
+
+          <div class="wf-node alert-card" id="node-alert-th" style="left: 1148px; top: 176px;" onclick="selectAlertCategory('thai_stocks')" ondblclick="openTodayOutputs()">
+            <div class="port in"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🇹🇭</div>
+                <div class="node-title">SET Alerts (10:30/17:00)</div>
+              </div>
+              <div class="node-status-dot" style="background:#34d399;"></div>
+            </div>
+            <div class="alert-picks-list" id="canvas-picks-th">
+              <div class="alert-pick-row"><span class="alert-sym">กำลังโหลด...</span></div>
+            </div>
+            <div class="node-footer">
+              <span class="node-tag emerald" id="canvas-alert-stat-th">Top 10</span>
+              <span class="node-drill" style="color:#34d399;">ดูครบ 10 ตัว →</span>
+            </div>
+          </div>
+
+          <div class="wf-node alert-card" id="node-alert-etf" style="left: 1148px; top: 324px;" onclick="selectAlertCategory('foreign_etfs')" ondblclick="openTodayOutputs()">
+            <div class="port in"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🌍</div>
+                <div class="node-title">ETF Alerts (14:00 น.)</div>
+              </div>
+              <div class="node-status-dot" style="background:#34d399;"></div>
+            </div>
+            <div class="alert-picks-list" id="canvas-picks-etf">
+              <div class="alert-pick-row"><span class="alert-sym">กำลังโหลด...</span></div>
+            </div>
+            <div class="node-footer">
+              <span class="node-tag emerald" id="canvas-alert-stat-etf">Top 10</span>
+              <span class="node-drill" style="color:#34d399;">ดูครบ 10 ตัว →</span>
+            </div>
+          </div>
+
+          <div class="wf-node alert-card" id="node-alert-fund" style="left: 1148px; top: 472px;" onclick="selectAlertCategory('thai_funds')" ondblclick="openTodayOutputs()">
+            <div class="port in"></div>
+            <div class="node-head">
+              <div class="node-icon-wrap">
+                <div class="node-icon icon-emerald">🏛️</div>
+                <div class="node-title">Fund Alerts (20:30 น.)</div>
+              </div>
+              <div class="node-status-dot" style="background:#34d399;"></div>
+            </div>
+            <div class="alert-picks-list" id="canvas-picks-fund">
+              <div class="alert-pick-row"><span class="alert-sym">กำลังโหลด...</span></div>
+            </div>
+            <div class="node-footer">
+              <span class="node-tag emerald" id="canvas-alert-stat-fund">Top 10</span>
+              <span class="node-drill" style="color:#34d399;">ดูครบ 10 ตัว →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Live Terminal Footer -->
+      <div class="canvas-bottom-bar">
+        <span class="mono" style="color:#64748b; font-weight:700;">&gt;_</span>
+        <div class="mini-log-text" id="miniLogText">[READY] คลิก "▶ Run Simulation" เพื่อจำลองการทำงานของ AI Workflow ทั้งระบบ หรือคลิกที่ Node เพื่อตรวจสอบ</div>
+        <button type="button" class="btn-mini" onclick="switchView('command')">เปิด Terminal เต็ม →</button>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Node Inspector (Option 1) -->
+    <aside class="inspector">
+      <div class="inspector-head">
+        <h2>🔍 Node Inspector</h2>
+        <span class="node-tag" id="inspStageTag">STAGE 4</span>
+      </div>
+      <div class="inspector-body" id="inspectorBody">
+        <!-- Populated dynamically by JS -->
+      </div>
+      <div class="inspector-footer">
+        <button type="button" class="btn btn-command" id="btnOpenCommandFromInsp" onclick="openCommandForNode(selectedNodeId)">
+          🎛️ เจาะลึกใน Command Center (แบบที่ 2)
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== VIEW 2: AI AGENT COMMAND CENTER (OPTION 2) ==================== -->
+  <section class="command-view" id="viewCommand">
+    <!-- Top 5-Step Pipeline Stepper -->
+    <div class="stepper-bar" id="stepperBar">
+      <div class="step-item active" data-step="1" onclick="selectStep(1)">
+        <div class="step-num">STEP 01 • TRIGGER</div>
+        <div class="step-name">⏰ Cron &amp; Calendar</div>
+        <div class="step-sub">ตรวจวันทำการ + DST</div>
+      </div>
+      <div class="step-item" data-step="2" onclick="selectStep(2)">
+        <div class="step-num">STEP 02 • INGESTION</div>
+        <div class="step-name">🌐 Fetch 331 Assets</div>
+        <div class="step-sub">yfinance &amp; Finnomena v2</div>
+      </div>
+      <div class="step-item" data-step="3" onclick="selectStep(3)">
+        <div class="step-num">STEP 03 • QUANT BRAIN</div>
+        <div class="step-name">🧠 3-Gate Screening</div>
+        <div class="step-sub">EMA200 • RSI • MACD</div>
+      </div>
+      <div class="step-item" data-step="4" onclick="selectStep(4)">
+        <div class="step-num">STEP 04 • SCORING</div>
+        <div class="step-name">🎯 Dip Score + Relaxed</div>
+        <div class="step-sub">จัดอันดับ Top 10 / หมวด</div>
+      </div>
+      <div class="step-item" data-step="5" onclick="selectStep(5)">
+        <div class="step-num">STEP 05 • DELIVERY</div>
+        <div class="step-name">📤 4 Output Channels</div>
+        <div class="step-sub">PWA • JSON • PDF • LINE</div>
+      </div>
+    </div>
+
+    <!-- 3-Column Mission Control Grid -->
+    <div class="command-grid">
+      <!-- PANEL 1: Auto-Schedule Matrix -->
+      <div class="cmd-panel" id="panelSchedule">
+        <div class="cmd-panel-head">
+          <div class="cmd-panel-title">⏰ Auto-Schedule Matrix (ICT)</div>
+          <span class="node-tag amber">GitHub Actions</span>
+        </div>
+        <div class="schedule-list">
+          <div class="sched-card">
+            <div class="sched-top">
+              <span class="sched-market">🌅 Daily Full Market Scan</span>
+              <button type="button" class="btn-mini" onclick="simulateMarket('all')">▶ ทดสอบรัน</button>
+            </div>
+            <div class="sched-times">
+              <span class="time-pill emerald">ทุกวัน 06:00 น. ICT</span>
+              <span class="time-pill">daily-scan.yml</span>
+            </div>
+            <div class="sched-meta">
+              <span>สแกนครบ 4 หมวด → Commit JSON อัปเดต PWA</span>
+            </div>
+          </div>
+
+          <div class="sched-card">
+            <div class="sched-top">
+              <span class="sched-market">🇹🇭 หุ้นไทย SET100 (วันละ 2 ครั้ง)</span>
+              <button type="button" class="btn-mini" onclick="simulateMarket('thai_stocks')">▶ ทดสอบรัน</button>
+            </div>
+            <div class="sched-times">
+              <span class="time-pill">10:30 น. ICT</span>
+              <span class="time-pill">17:00 น. ICT</span>
+            </div>
+            <div class="sched-meta">
+              <span>thai-stocks-report.yml • เปิด/ปิดตลาด +30 นาที (ข้ามวันหยุด SET)</span>
+            </div>
+          </div>
+
+          <div class="sched-card">
+            <div class="sched-top">
+              <span class="sched-market">🇺🇸 หุ้นอเมริกา US Stocks (วันละ 2 ครั้ง)</span>
+              <button type="button" class="btn-mini" onclick="simulateMarket('us_stocks')">▶ ทดสอบรัน</button>
+            </div>
+            <div class="sched-times">
+              <span class="time-pill amber">22:00 น. ICT</span>
+              <span class="time-pill amber">06:00 น. ICT</span>
+            </div>
+            <div class="sched-meta">
+              <span>us-stocks-report.yml • รอบเปิดตลาด &amp; สรุปเช้าหลังปิด (ข้ามวันหยุด NYSE)</span>
+            </div>
+          </div>
+
+          <div class="sched-card">
+            <div class="sched-top">
+              <span class="sched-market">🌍 กองทุนนอก ETFs (อัปเดตวันถัดไป • ตัดรอบ 15:30 น.)</span>
+              <button type="button" class="btn-mini" onclick="simulateMarket('foreign_etfs')">▶ ทดสอบรัน</button>
+            </div>
+            <div class="sched-times">
+              <span class="time-pill emerald">จ.–ศ. 14:00 น. ICT (วันละ 1 ครั้ง)</span>
+              <span class="time-pill">ตัดรอบ 15:30 น.</span>
+            </div>
+            <div class="sched-meta">
+              <span>foreign-etfs-report.yml • ส่งช่วงบ่ายวันถัดไปก่อนตัดรอบซื้อขาย</span>
+            </div>
+          </div>
+
+          <div class="sched-card">
+            <div class="sched-top">
+              <span class="sched-market">🏛️ กองทุนไทย NAV (อัปเดตช่วงค่ำ • ตัดรอบ 15:30 น.)</span>
+              <button type="button" class="btn-mini" onclick="simulateMarket('thai_funds')">▶ ทดสอบรัน</button>
+            </div>
+            <div class="sched-times">
+              <span class="time-pill emerald">จ.–ศ. 20:30 น. ICT (วันละ 1 ครั้ง)</span>
+              <span class="time-pill">ตัดรอบ 15:30 น.</span>
+            </div>
+            <div class="sched-meta">
+              <span>thai-funds-report.yml • NAV ค่ำ +30 นาที (Finnomena v2 + SEC)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: Interactive 3-Gate Dip Score Simulator -->
+      <div class="cmd-panel highlight" id="panelSimulator">
+        <div class="cmd-panel-head">
+          <div class="cmd-panel-title">🎛️ 3-Gate Dip Score Simulator</div>
+          <span class="node-tag emerald">สูตรจริงจาก scan_market.py</span>
+        </div>
+
+        <div class="sim-top-gauge">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 96 96">
+              <circle class="gauge-bg" cx="48" cy="48" r="40" />
+              <circle class="gauge-fg" id="gaugeCircle" cx="48" cy="48" r="40" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-num" id="simScoreNum">86</span>
+              <span class="gauge-den">/ 100</span>
+            </div>
+          </div>
+          <div class="sim-verdict">
+            <span class="verdict-badge verdict-strict" id="simVerdictBadge">★ Strict Match</span>
+            <div class="verdict-desc" id="simVerdictDesc">
+              ผ่านเกณฑ์หลักครบถ้วน! ขาขึ้น 1Y &gt; +50% และย่อตัวในโซน Sweet Spot (-10% ถึง -20%) พร้อมสัญญาณ 3 ด่านแข็งแกร่ง
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <!-- Pullback -->
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="slider-label">Pullback จาก High 60 วัน (โซนสวย -10% ถึง -20%)</span>
+              <div><span class="slider-val" id="valPullback">-14%</span><span class="slider-pts" id="ptsPullback">+25/25</span></div>
+            </div>
+            <input type="range" id="inPullback" min="-35" max="0" step="1" value="-14" oninput="updateSimulator()" />
+          </div>
+
+          <!-- 1Y Return -->
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="slider-label">1Y Momentum Return (เกณฑ์หลัก &gt; +50%)</span>
+              <div><span class="slider-val" id="valRet1y">+68%</span><span class="slider-pts" id="ptsRet1y">+13/15</span></div>
+            </div>
+            <input type="range" id="inRet1y" min="0" max="150" step="2" value="68" oninput="updateSimulator()" />
+          </div>
+
+          <!-- Gate 1: EMA 200 -->
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="slider-label">ด่าน 1 • ดูทาง (EMA 200 Integrity)</span>
+              <span class="slider-pts" id="ptsEma">+20/20</span>
+            </div>
+            <div class="seg-group" id="segEma">
+              <button type="button" class="seg-btn active" data-val="20" onclick="setSeg('ema', 20, this)">ยืนเหนือ EMA200</button>
+              <button type="button" class="seg-btn" data-val="10" onclick="setSeg('ema', 10, this)">จ่อแนวรับ (-3%)</button>
+              <button type="button" class="seg-btn" data-val="0" onclick="setSeg('ema', 0, this)">หลุด EMA200</button>
+            </div>
+          </div>
+
+          <!-- Gate 2: RSI 14 -->
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="slider-label">ด่าน 2 • รอย่อ — RSI(14) (โซนสวย 30–50)</span>
+              <div><span class="slider-val" id="valRsi">41</span><span class="slider-pts" id="ptsRsi">+20/20</span></div>
+            </div>
+            <input type="range" id="inRsi" min="15" max="80" step="1" value="41" oninput="updateSimulator()" />
+          </div>
+
+          <!-- Gate 3: MACD -->
+          <div class="slider-row">
+            <div class="slider-head">
+              <span class="slider-label">ด่าน 3 • ลั่นไก — MACD (12, 26, 9)</span>
+              <span class="slider-pts" id="ptsMacd">+20/20</span>
+            </div>
+            <div class="seg-group four" id="segMacd">
+              <button type="button" class="seg-btn active" data-val="20" onclick="setSeg('macd', 20, this)">⚡ ตัดขึ้น Signal (20)</button>
+              <button type="button" class="seg-btn" data-val="16" onclick="setSeg('macd', 16, this)">▲ ยืนเหนือ Signal (16)</button>
+              <button type="button" class="seg-btn" data-val="12" onclick="setSeg('macd', 12, this)">↗ กำลังงัดขึ้น (12)</button>
+              <button type="button" class="seg-btn" data-val="4" onclick="setSeg('macd', 4, this)">▼ ต่ำกว่า Signal (4)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: Live Agent Execution Terminal Log -->
+      <div class="cmd-panel" id="panelTerminal">
+        <div class="cmd-panel-head">
+          <div class="cmd-panel-title mono">&gt;_ Agent Execution Log</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-mini" onclick="runSimulation()">▶ Run Full</button>
+            <button type="button" class="btn-mini" style="background:transparent; color:#94a3b8; border-color:#2f415e;" onclick="clearLogs()">Clear</button>
+          </div>
+        </div>
+        <div class="terminal-box" id="terminalBox"></div>
+      </div>
+    </div>
+
+    <!-- Today's Dispatched Outputs Log Panel -->
+    <div class="dispatch-panel" id="panelDispatchLog">
+      <div class="dispatch-head">
+        <div class="dispatch-title-group">
+          <div class="dispatch-title">📤 รายการ Output ที่ส่งแจ้งเตือนแล้ววันนี้ (Today's Dispatched Outputs)</div>
+          <span class="node-tag emerald" id="dispSentBadge">✅ ส่งแล้ว 0 รายการ</span>
+          <span class="node-tag amber" id="dispUpcomingBadge">⏳ รอส่ง 0 รอบ</span>
+          <span class="node-tag" id="dispDateTag">ICT</span>
+        </div>
+        <div class="dispatch-filters" role="tablist">
+          <button type="button" class="disp-filter-btn active" data-filter="all" onclick="setDispatchFilter('all', this)">ทั้งหมดวันนี้</button>
+          <button type="button" class="disp-filter-btn" data-filter="sent" onclick="setDispatchFilter('sent', this)">✅ ส่งแล้ว</button>
+          <button type="button" class="disp-filter-btn" data-filter="upcoming" onclick="setDispatchFilter('upcoming', this)">⏳ รอส่งรอบถัดไป</button>
+        </div>
+      </div>
+      <div class="dispatch-list" id="dispatchList">
+        <div style="color:#94a3b8; font-size:12px;">กำลังโหลดรายการแจ้งเตือนวันนี้จาก data/notification_log.json...</div>
+      </div>
+    </div>
+
+    <!-- Live Screener Data Snapshot Strip -->
+    <div class="live-strip" id="liveStrip">
+      <div class="live-card">
+        <div class="live-card-title">🇺🇸 US Stocks (ผลสแกนล่าสุด)</div>
+        <div class="live-card-val" id="snap-us">104 สแกน / Top 10</div>
+        <div class="live-card-sub" id="snap-us-sub">กำลังโหลดข้อมูลจริง...</div>
+      </div>
+      <div class="live-card">
+        <div class="live-card-title">🇹🇭 Thai SET100 (ผลสแกนล่าสุด)</div>
+        <div class="live-card-val" id="snap-th">104 สแกน / Top 10</div>
+        <div class="live-card-sub" id="snap-th-sub">กำลังโหลดข้อมูลจริง...</div>
+      </div>
+      <div class="live-card">
+        <div class="live-card-title">🌍 Foreign ETFs (ผลสแกนล่าสุด)</div>
+        <div class="live-card-val" id="snap-etf">55 สแกน / Top 10</div>
+        <div class="live-card-sub" id="snap-etf-sub">กำลังโหลดข้อมูลจริง...</div>
+      </div>
+      <div class="live-card">
+        <div class="live-card-title">🏛️ Thai Funds (ผลสแกนล่าสุด)</div>
+        <div class="live-card-val" id="snap-fund">68 สแกน / Top 10</div>
+        <div class="live-card-sub" id="snap-fund-sub">กำลังโหลดข้อมูลจริง...</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ===== NODE METADATA (Synced with real dip-hunter-pwa architecture) =====
+    const NODES = {
+      cron: {
+        stage: 'STAGE 1 • TRIGGER',
+        cmdStep: 1,
+        focusPanel: 'panelSchedule',
+        icon: '⏰',
+        title: 'GitHub Actions Cron Trigger',
+        desc: 'ตัวปลุกระบบอัตโนมัติแบบ Serverless บน GitHub Actions จำนวน 5 Workflows แยกกันทำงานตามเวลาของแต่ละตลาดทั่วโลก โดยไม่ต้องเปิดคอมพิวเตอร์ทิ้งไว้',
+        file: '.github/workflows/*.yml',
+        metrics: [
+          { k: 'จำนวน Workflows', v: '5 ไฟล์' },
+          { k: 'ค่าใช้จ่ายโฮสต์', v: '0 บาท (ฟรี)' }
+        ],
+        details: [
+          '<strong>daily-scan.yml:</strong> รันทุกเช้า 06:00 น. ICT เพื่อสแกนครบทั้ง 4 ตลาดและอัปเดตหน้า PWA',
+          '<strong>แยก 4 Report Workflows:</strong> ส่งรายงาน PDF แยกหมวดตามเวลาเปิด/ปิดตลาดของไทยและสหรัฐฯ',
+          '<strong>Manual Dispatch:</strong> รองรับการกดสั่งรันทันทีจากแท็บ GitHub Actions ได้ตลอดเวลา'
+        ]
+      },
+      calendar: {
+        stage: 'STAGE 2 • GATEKEEPER',
+        cmdStep: 1,
+        focusPanel: 'panelSchedule',
+        icon: '📅',
+        title: 'Market Calendar & DST Gate',
+        desc: 'ด่านคัดกรองปฏิทินตลาดอัจฉริยะ ตรวจสอบก่อนดึงข้อมูลทุกครั้งว่าเป็นวันทำการหรือไม่ เพื่อป้องกันการส่งรายงานซ้ำในวันหยุดและปรับเวลาฤดูร้อนสหรัฐฯ (DST) อัตโนมัติ',
+        file: 'scripts/market_calendar.py',
+        metrics: [
+          { k: 'ตลาดที่ตรวจสอบ', v: 'SET + NYSE' },
+          { k: 'ปรับเวลา DST', v: 'อัตโนมัติ (ET)' }
+        ],
+        details: [
+          '<strong>วันหยุดตลาดไทย (SET):</strong> ตรวจสอบผ่าน <code>scripts/thai_calendar.py</code> ข้ามวันหยุดนักขัตฤกษ์ไทย',
+          '<strong>วันหยุดตลาดสหรัฐฯ (NYSE/NASDAQ):</strong> ข้ามวันหยุดสหรัฐฯ และสลับเวลา EDT/EST ให้อัตโนมัติ',
+          '<strong>Zero Noise:</strong> หากตลาดปิด ระบบจะหยุดการทำงานอย่างสุภาพ ไม่ส่งอีเมลรบกวน'
+        ]
+      },
+      us: {
+        stage: 'STAGE 3 • INGESTION',
+        cmdStep: 2,
+        focusPanel: 'panelTerminal',
+        icon: '🇺🇸',
+        title: 'US Stocks Collector',
+        desc: 'ดึงข้อมูลราคาย้อนหลัง 1 ปีเต็มของหุ้นผู้นำตลาดสหรัฐฯ กลุ่ม S&P 500 และ Nasdaq 100 จาก Yahoo Finance API เพื่อส่งเข้าสู่เครื่องยนต์วิเคราะห์ 3 ด่าน',
+        file: 'scripts/universe.py (US_STOCKS)',
+        metrics: [
+          { k: 'สินทรัพย์ที่สแกน', v: '104 ตัว', liveKey: 'us_stocks_scanned' },
+          { k: 'Strict Match ล่าสุด', v: '-', liveKey: 'us_stocks_strict' }
+        ],
+        details: [
+          '<strong>แหล่งข้อมูล:</strong> <code>yfinance</code> ดึงราคาปิด, จุดสูงสุด 60 วัน, จุดต่ำสุด 52 สัปดาห์ และ Volume',
+          '<strong>สกุลเงิน:</strong> USD (แสดงทศนิยม 2 ตำแหน่งพร้อมกราฟ Sparkline 60 วัน)',
+          '<strong>รอบส่งรายงาน PDF (วันละ 2 ครั้ง):</strong> จ.–ศ. 22:00 น. (เปิดตลาด +30 นาที) และ 06:00 น. ICT (สรุปเช้าหลังตลาดปิด)'
+        ]
+      },
+      th: {
+        stage: 'STAGE 3 • INGESTION',
+        cmdStep: 2,
+        focusPanel: 'panelTerminal',
+        icon: '🇹🇭',
+        title: 'Thai SET100 Collector',
+        desc: 'ดึงข้อมูลหุ้นไทยสภาพคล่องสูงในกลุ่ม SET100 (ใช้สัญลักษณ์ .BK) เพื่อค้นหาหุ้นไทยที่เป็นขาขึ้นแข็งแกร่งและกำลังย่อตัวลงมาให้เก็บของ',
+        file: 'scripts/universe.py (THAI_STOCKS)',
+        metrics: [
+          { k: 'สินทรัพย์ที่สแกน', v: '104 ตัว', liveKey: 'thai_stocks_scanned' },
+          { k: 'Strict Match ล่าสุด', v: '-', liveKey: 'thai_stocks_strict' }
+        ],
+        details: [
+          '<strong>แหล่งข้อมูล:</strong> <code>yfinance</code> (.BK suffix) ดึงข้อมูล OHLCV ย้อนหลัง 1 ปี',
+          '<strong>สกุลเงิน:</strong> THB (บาท) พร้อมคำนวณแนวรับ EMA200 และจุด Stop Loss',
+          '<strong>รอบส่งรายงาน PDF (วันละ 2 ครั้ง):</strong> จ.–ศ. 10:30 น. (เปิดเช้า +30 นาที) และ 17:00 น. ICT (ปิดเย็น +30 นาที)'
+        ]
+      },
+      etf: {
+        stage: 'STAGE 3 • INGESTION',
+        cmdStep: 2,
+        focusPanel: 'panelTerminal',
+        icon: '🌍',
+        title: 'Foreign ETFs Collector',
+        desc: 'สแกนกองทุน ETF ต่างประเทศยอดนิยม ครอบคลุมดัชนีสหรัฐฯ, กลุ่มเทคโนโลยี/เซมิคอนดักเตอร์, ทองคำ, พลังงาน และตลาดเอเชีย',
+        file: 'scripts/universe.py (FOREIGN_ETFS)',
+        metrics: [
+          { k: 'สินทรัพย์ที่สแกน', v: '55 กองทุน', liveKey: 'foreign_etfs_scanned' },
+          { k: 'Strict Match ล่าสุด', v: '-', liveKey: 'foreign_etfs_strict' }
+        ],
+        details: [
+          '<strong>แหล่งข้อมูล:</strong> <code>yfinance</code> ครอบคลุม QQQ, SPY, SMH, GLD, XLF, VWO ฯลฯ',
+          '<strong>เหมาะกับ:</strong> นักลงทุนสาย DCA / กระจายความเสี่ยงแบบจับจังหวะย่อตัว',
+          '<strong>รอบส่งรายงาน PDF (วันละ 1 ครั้ง):</strong> จ.–ศ. 14:00 น. ICT (ช่วงบ่ายวันถัดไป ก่อนเวลาตัดรอบซื้อขายกองทุน 15:30 น.)'
+        ]
+      },
+      fund: {
+        stage: 'STAGE 3 • INGESTION',
+        cmdStep: 2,
+        focusPanel: 'panelTerminal',
+        icon: '🏛️',
+        title: 'Thai Mutual Funds Collector',
+        desc: 'ดึงข้อมูลราคา NAV ย้อนหลังของกองทุนรวมไทยยอดนิยม (ทั้งกองทุนหุ้นโลก, หุ้นสหรัฐฯ, หุ้นเทคโนโลยี, ทองคำ และ RMF/SSF)',
+        file: 'scripts/scan_market.py (Finnomena v2)',
+        metrics: [
+          { k: 'กองทุนที่สแกน', v: '68 กองทุน', liveKey: 'thai_funds_scanned' },
+          { k: 'Strict Match ล่าสุด', v: '-', liveKey: 'thai_funds_strict' }
+        ],
+        details: [
+          '<strong>แหล่งข้อมูลหลัก:</strong> Finnomena v2 Public API (+ SEC Open API เสริมเมื่อใส่ Key)',
+          '<strong>สกุลเงิน:</strong> THB (NAV ทศนิยม 4 ตำแหน่ง)',
+          '<strong>รอบส่งรายงาน PDF (วันละ 1 ครั้ง):</strong> จ.–ศ. 20:30 น. ICT (ช่วงค่ำหลัง NAV อัปเดต +30 นาที • ยึดเวลาตัดรอบซื้อขาย 15:30 น.)'
+        ]
+      },
+      engine: {
+        stage: 'STAGE 4 • QUANT AI ENGINE',
+        cmdStep: 3,
+        focusPanel: 'panelSimulator',
+        icon: '🧠',
+        title: '3-Gate Quant Screening Engine',
+        desc: 'สมองกลคัดกรองโอกาส "ซื้อตอนย่อในเทรนด์ขาขึ้น" ด้วยสูตร 3 ด่าน (ดูทาง • รอย่อ • ลั่นไก) พร้อมให้คะแนน Dip Score 0–100 และระบบ Progressive Relaxed Filter',
+        file: 'scripts/scan_market.py',
+        metrics: [
+          { k: 'คะแนนเต็ม Dip Score', v: '100 คะแนน' },
+          { k: 'ผลลัพธ์ต่อหมวด', v: 'Top 10' }
+        ],
+        details: [
+          '<strong>Pullback Sweet Spot (25 คะแนน):</strong> ย่อตัวจาก High 60 วัน อยู่ที่ -10% ถึง -20%',
+          '<strong>ด่าน 1 • ดูทาง EMA 200 (20 คะแนน):</strong> ราคาปัจจุบันยังยืนเหนือเส้น EMA 200 ไม่เสียทรงขาขึ้น',
+          '<strong>ด่าน 2 • รอย่อ RSI(14) (20 คะแนน):</strong> ค่า RSI อยู่ในโซนพักตัวสวย 30–50',
+          '<strong>ด่าน 3 • ลั่นไก MACD (20 คะแนน):</strong> MACD(12,26,9) ตัดขึ้น / ยืนเหนือ / จ่อตัดขึ้น Signal + คำนวณ Stop Loss',
+          '<strong>1Y Momentum (15 คะแนน) + Relaxed Filter:</strong> หาก Strict (+50%) ไม่ครบ 10 ตัว จะลดเกณฑ์เป็น +30%, +20%, +15% เพื่อเติมให้ครบ'
+        ]
+      },
+      pwa: {
+        stage: 'STAGE 5 • DELIVERY',
+        cmdStep: 5,
+        focusPanel: 'panelTerminal',
+        icon: '📱',
+        title: 'Dip Hunter Mobile-First PWA',
+        desc: 'หน้าเว็บแอปพลิเคชันแบบ Progressive Web App โฮสต์ฟรีบน GitHub Pages ติดตั้งลงหน้าจอมือถือได้ มีตัวกรอง Real-time, กราฟ Sparkline 60D และ Detail Drawer',
+        file: 'index.html + app.js + sw.js',
+        metrics: [
+          { k: 'โหมดออฟไลน์', v: 'Service Worker' },
+          { k: 'ธีมสีรองรับ', v: '4 Presets' }
+        ],
+        details: [
+          '<strong>Detail Drawer:</strong> แสดงกราฟราคา 60 วัน, กราฟ MACD, แนวรับ EMA200, จุด Stop Loss และเป้าขาย',
+          '<strong>Live Filter:</strong> ค้นหาชื่อหุ้น, กรองเฉพาะ Strict Match หรือเฉพาะตัวที่ครบ 3 ด่านได้ทันที'
+        ]
+      },
+      json: {
+        stage: 'STAGE 5 • DELIVERY',
+        cmdStep: 5,
+        focusPanel: 'panelTerminal',
+        icon: '📦',
+        title: 'Screener JSON Data Snapshot',
+        desc: 'ไฟล์ข้อมูลผลสแกนล่าสุด Schema v2.0 ที่ GitHub Actions ทำการ Commit อัตโนมัติกลับเข้า Repository ทุกเช้า เพื่อให้หน้า PWA โหลดได้เร็วในเสี้ยววินาที',
+        file: 'data/screener_results.json',
+        metrics: [
+          { k: 'Schema Version', v: '2.0' },
+          { k: 'อัปเดตล่าสุด', v: '-', liveKey: 'generated_at_ict' }
+        ],
+        details: [
+          '<strong>Zero Backend Cost:</strong> หน้าเว็บอ่านไฟล์ JSON Static โดยตรง ไม่ต้องเสียค่าเซิร์ฟเวอร์หรือ Database',
+          '<strong>Offline Cache:</strong> Service Worker แคชไฟล์ JSON ล่าสุดไว้ให้เปิดดูได้แม้ไม่มีอินเทอร์เน็ต'
+        ]
+      },
+      pdf: {
+        stage: 'STAGE 5 • DELIVERY',
+        cmdStep: 5,
+        focusPanel: 'panelSchedule',
+        icon: '📧',
+        title: '1-Page PDF Email Report',
+        desc: 'ระบบสร้างไฟล์ PDF สรุปผล Top 10 แบบหน้าเดียวจบ พร้อมแผนราคา (ราคาปัจจุบัน, แนวรับ, Stop Loss, เป้าขาย) แล้วส่งเข้าอีเมลให้อัตโนมัติผ่าน Gmail SMTP',
+        file: 'scripts/generate_pdf_report.py',
+        metrics: [
+          { k: 'รูปแบบรายงาน', v: 'PDF 1 หน้า' },
+          { k: 'ช่องทางส่ง', v: 'Gmail SMTP' }
+        ],
+        details: [
+          '<strong>ส่งแยกตามเวลาตลาด:</strong> ไม่ต้องรอรวมตอนเช้า ได้รับรายงานทันทีหลังตลาดเปิดและปิด',
+          '<strong>ปลอดภัยด้วย GitHub Secrets:</strong> ใช้ App Password เก็บใน Secrets ไม่เปิดเผยรหัสผ่านในโค้ด'
+        ]
+      },
+      line: {
+        stage: 'STAGE 5 • DELIVERY',
+        cmdStep: 5,
+        focusPanel: 'panelTerminal',
+        icon: '🔔',
+        title: 'Stock Alert / LINE OA Sync',
+        desc: 'เชื่อมต่อโดยตรงกับโปรเจกต์ stock-alert-pwa ผ่าน Google Apps Script Web App URL กดปุ่มเดียวเพื่อส่งหุ้นที่ถูกใจเข้า Google Sheets Watchlist พร้อมแจ้งเตือนทาง LINE OA',
+        file: 'app.js → Google Apps Script',
+        metrics: [
+          { k: 'การซิงค์', v: '1-Click Sync' },
+          { k: 'ปลายทาง', v: 'Sheets + LINE' }
+        ],
+        details: [
+          '<strong>คำนวณเป้าให้อัตโนมัติ:</strong> ส่งทั้งเป้าซื้อ (แนวรับ/EMA200) และเป้าขาย (High 60D) ไปยัง Watchlist',
+          '<strong>แจ้งเตือนราคาจริง:</strong> เมื่อราคาแตะเป้าหมาย ระบบ stock-alert-pwa จะยิงแจ้งเตือนเข้า LINE OA ทันที'
+        ]
+      }
+    };
+
+    // ===== STATE =====
+    let selectedNodeId = 'engine';
+    let liveData = null;
+    let zoomLevel = 1;
+    let isSimulating = false;
+    let simState = { ema: 20, macd: 20 };
+
+    // ===== LOAD REAL DATA FROM screener_results.json =====
+    async function loadLiveData() {
+      try {
+        const res = await fetch('data/screener_results.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        liveData = await res.json();
+        applyLiveData(liveData);
+      } catch (err) {
+        document.getElementById('lastScanMeta').textContent = 'โหมด Preview (ไม่พบ data/screener_results.json — แสดงค่ามาตรฐานของระบบ)';
+        updateSnapFallback();
+      }
+    }
+
+    function applyLiveData(d) {
+      const ts = d.generated_at_ict || d.generated_at || '-';
+      document.getElementById('lastScanMeta').textContent = `ซิงค์ข้อมูลจริงล่าสุด: ${ts} • โหมด: ${(d.mode || 'live').toUpperCase()}`;
+
+      const cats = d.categories || {};
+      const map = [
+        { key: 'us_stocks', badge: 'badge-us', snap: 'snap-us', sub: 'snap-us-sub', picksEl: 'canvas-picks-us', statEl: 'canvas-alert-stat-us', unit: 'ตัว' },
+        { key: 'thai_stocks', badge: 'badge-th', snap: 'snap-th', sub: 'snap-th-sub', picksEl: 'canvas-picks-th', statEl: 'canvas-alert-stat-th', unit: 'ตัว' },
+        { key: 'foreign_etfs', badge: 'badge-etf', snap: 'snap-etf', sub: 'snap-etf-sub', picksEl: 'canvas-picks-etf', statEl: 'canvas-alert-stat-etf', unit: 'ตัว' },
+        { key: 'thai_funds', badge: 'badge-fund', snap: 'snap-fund', sub: 'snap-fund-sub', picksEl: 'canvas-picks-fund', statEl: 'canvas-alert-stat-fund', unit: 'กองทุน' }
+      ];
+
+      let totalStrict = 0;
+      map.forEach(m => {
+        const c = cats[m.key];
+        if (!c) return;
+        const scanned = c.total_scanned || 0;
+        const strict = c.strict_count || 0;
+        const items = c.items || [];
+        totalStrict += strict;
+        const topSym = items[0] ? `${items[0].display_ticker || items[0].ticker} (${items[0].dip_score} pts)` : '-';
+
+        const bEl = document.getElementById(m.badge);
+        if (bEl) bEl.textContent = `${scanned} ${m.unit} • ★${strict}`;
+        const sEl = document.getElementById(m.snap);
+        if (sEl) sEl.textContent = `${scanned} สแกน • Strict ${strict}`;
+        const subEl = document.getElementById(m.sub);
+        if (subEl) subEl.textContent = `อันดับ 1: ${topSym}`;
+
+        // Populate Stage 6 Live Alerted Stock Card on Canvas
+        const pEl = document.getElementById(m.picksEl);
+        if (pEl && items.length) {
+          pEl.innerHTML = items.slice(0, 3).map(it => {
+            const sym = it.display_ticker || it.ticker || '-';
+            const pb = typeof it.pullback_pct === 'number' ? `${it.pullback_pct.toFixed(1)}%` : '';
+            const sc = it.dip_score ?? '-';
+            return `<div class="alert-pick-row"><span class="alert-sym">${sym}</span><span class="alert-pb">${pb}</span><span class="alert-score">${sc}</span></div>`;
+          }).join('');
+        }
+        const stEl = document.getElementById(m.statEl);
+        if (stEl) stEl.textContent = `★${strict} Strict / Top ${Math.min(10, items.length)}`;
+      });
+
+      const engBadge = document.getElementById('badge-engine');
+      if (engBadge) engBadge.textContent = `Strict รวม ${totalStrict} ตัว`;
+
+      // Refresh currently selected node inspector with live metrics
+      selectNode(selectedNodeId);
+      addLog('ok', `Loaded real snapshot from data/screener_results.json (${ts}) — Total Strict Match: ${totalStrict}`);
+    }
+
+    function updateSnapFallback() {
+      const defaults = [
+        ['snap-us', 'snap-us-sub', '104 สแกน • Top 10', 'yfinance S&P 500 / Nasdaq'],
+        ['snap-th', 'snap-th-sub', '104 สแกน • Top 10', 'yfinance SET100 (.BK)'],
+        ['snap-etf', 'snap-etf-sub', '55 สแกน • Top 10', 'Global / Sector ETFs'],
+        ['snap-fund', 'snap-fund-sub', '68 สแกน • Top 10', 'Finnomena v2 Public API']
+      ];
+      defaults.forEach(([id, sub, v, s]) => {
+        document.getElementById(id).textContent = v;
+        document.getElementById(sub).textContent = s;
+      });
+    }
+
+    function getLiveMetric(key, fallback) {
+      if (!liveData) return fallback;
+      if (key === 'generated_at_ict') return liveData.generated_at_ict || fallback;
+      const cats = liveData.categories || {};
+      const m = key.match(/^(.+)_(scanned|strict)$/);
+      if (m && cats[m[1]]) {
+        return m[2] === 'scanned'
+          ? `${cats[m[1]].total_scanned} ตัว`
+          : `${cats[m[1]].strict_count} ตัว`;
+      }
+      return fallback;
+    }
+
+    // ===== SELECT NODE & RENDER INSPECTOR (OPTION 1) =====
+    function selectNode(id) {
+      selectedNodeId = id;
+      document.querySelectorAll('.wf-node').forEach(el => el.classList.remove('selected'));
+      const nodeEl = document.getElementById('node-' + id);
+      if (nodeEl) nodeEl.classList.add('selected');
+
+      const data = NODES[id];
+      if (!data) return;
+
+      document.getElementById('inspStageTag').textContent = data.stage;
+      const metricsHtml = data.metrics.map(m => {
+        const val = m.liveKey ? getLiveMetric(m.liveKey, m.v) : m.v;
+        return `
+          <div class="metric-box">
+            <div class="metric-k">${m.k}</div>
+            <div class="metric-v">${val}</div>
+          </div>`;
+      }).join('');
+
+      const listHtml = data.details.map(item => `<li>${item}</li>`).join('');
+
+      document.getElementById('inspectorBody').innerHTML = `
+        <div class="insp-hero">
+          <div class="insp-badge-row">
+            <span style="font-size:20px;">${data.icon}</span>
+            <span class="node-tag emerald">ACTIVE NODE</span>
+          </div>
+          <div class="insp-title">${data.title}</div>
+          <div class="insp-desc">${data.desc}</div>
+        </div>
+
+        <div class="insp-metrics">${metricsHtml}</div>
+
+        <div>
+          <div class="insp-section-title">ไฟล์ระบบที่ทำงานจริง (Source)</div>
+          <div class="code-chip">
+            <span>📄 ${data.file}</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="insp-section-title">กลไกการทำงานภายใน Node</div>
+          <ul class="insp-list">${listHtml}</ul>
+        </div>
+      `;
+    }
+
+    function selectAlertCategory(catKey) {
+      const nodeIdMap = { us_stocks: 'node-alert-us', thai_stocks: 'node-alert-th', foreign_etfs: 'node-alert-etf', thai_funds: 'node-alert-fund' };
+      const titleMap = {
+        us_stocks: { icon: '🇺🇸', title: 'หุ้นอเมริกาแจ้งเตือนวันนี้', sched: 'รอบแจ้งเตือน: 22:00 & 06:00 น. ICT' },
+        thai_stocks: { icon: '🇹🇭', title: 'หุ้นไทย SET100 แจ้งเตือนวันนี้', sched: 'รอบแจ้งเตือน: 10:30 & 17:00 น. ICT' },
+        foreign_etfs: { icon: '🌍', title: 'กองทุนนอก ETFs แจ้งเตือนวันนี้', sched: 'รอบแจ้งเตือน: 14:00 น. ICT (ตัดรอบ 15:30)' },
+        thai_funds: { icon: '🏛️', title: 'กองทุนไทย NAV แจ้งเตือนวันนี้', sched: 'รอบแจ้งเตือน: 20:30 น. ICT (ตัดรอบ 15:30)' }
+      };
+      document.querySelectorAll('.wf-node').forEach(el => el.classList.remove('selected'));
+      const card = document.getElementById(nodeIdMap[catKey]);
+      if (card) card.classList.add('selected');
+
+      const meta = titleMap[catKey] || { icon: '🔔', title: catKey, sched: '' };
+      const cat = liveData && liveData.categories ? liveData.categories[catKey] : null;
+      const items = ((cat && cat.items) || []).slice(0, 10);
+      const curSym = (cat && cat.currency === 'USD') ? '$' : '฿';
+      const dec = (cat && cat.decimals) || 2;
+
+      document.getElementById('inspStageTag').textContent = 'STAGE 6 • LIVE ALERTS';
+      const listHtml = items.length
+        ? items.map((it, idx) => {
+            const sym = it.display_ticker || it.ticker || '-';
+            const price = typeof it.price === 'number' ? `${curSym}${it.price.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })}` : '-';
+            const pb = typeof it.pullback_pct === 'number' ? `${it.pullback_pct.toFixed(1)}%` : '-';
+            const sc = it.dip_score ?? '-';
+            const tier = it.match_tier === 'strict' ? '<span style="color:#34d399;">★ Strict</span>' : '<span style="color:#fbbf24;">◎ Relaxed</span>';
+            return `<li style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div><strong>#${idx + 1} ${sym}</strong> <span style="font-size:10.5px; color:#94a3b8;">${price}</span><br/><span style="font-size:10.5px;">${tier} • ย่อ <span style="color:#fb7185;">${pb}</span></span></div>
+              <div class="mono" style="font-size:14px; font-weight:700; color:#34d399;">${sc}</div>
+            </li>`;
+          }).join('')
+        : '<li>ยังไม่มีข้อมูลรายการหุ้นในหมวดนี้</li>';
+
+      document.getElementById('inspectorBody').innerHTML = `
+        <div class="insp-hero">
+          <div class="insp-badge-row">
+            <span style="font-size:20px;">${meta.icon}</span>
+            <span class="node-tag emerald">TOP ${items.length} TODAY</span>
+          </div>
+          <div class="insp-title">${meta.title}</div>
+          <div class="insp-desc">${meta.sched}</div>
+        </div>
+        <div>
+          <div class="insp-section-title">รายชื่อหุ้น/กองทุนที่แจ้งเตือน (เรียงตาม Dip Score)</div>
+          <ul class="insp-list">${listHtml}</ul>
+        </div>
+      `;
+    }
+
+    // ===== VIEW SWITCHING (OPTION 1 <-> OPTION 2) =====
+    function switchView(mode) {
+      const canvasEl = document.getElementById('viewCanvas');
+      const cmdEl = document.getElementById('viewCommand');
+      const tabCanvas = document.getElementById('tabCanvas');
+      const tabCmd = document.getElementById('tabCommand');
+
+      if (mode === 'command') {
+        canvasEl.classList.add('hidden');
+        cmdEl.classList.add('active');
+        tabCanvas.classList.remove('active');
+        tabCmd.classList.add('active');
+      } else {
+        cmdEl.classList.remove('active');
+        canvasEl.classList.remove('hidden');
+        tabCmd.classList.remove('active');
+        tabCanvas.classList.add('active');
+      }
+    }
+
+    function openCommandForNode(nodeId) {
+      const data = NODES[nodeId] || NODES.engine;
+      switchView('command');
+      selectStep(data.cmdStep);
+      highlightPanel(data.focusPanel);
+    }
+
+    function selectStep(stepNum) {
+      document.querySelectorAll('.step-item').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.step) === stepNum);
+      });
+      if (stepNum === 1) highlightPanel('panelSchedule');
+      else if (stepNum === 3 || stepNum === 4) highlightPanel('panelSimulator');
+      else highlightPanel('panelTerminal');
+    }
+
+    function highlightPanel(panelId) {
+      document.querySelectorAll('.cmd-panel').forEach(p => p.classList.remove('highlight'));
+      const target = document.getElementById(panelId);
+      if (target) target.classList.add('highlight');
+    }
+
+    // ===== CANVAS ZOOM / FIT =====
+    function adjustZoom(delta) {
+      zoomLevel = Math.min(1.35, Math.max(0.55, +(zoomLevel + delta).toFixed(2)));
+      applyZoom();
+    }
+    function fitCanvas() {
+      const vp = document.getElementById('canvasViewport');
+      if (!vp) return;
+      const availW = vp.clientWidth - 48;
+      const availH = vp.clientHeight - 100;
+      const scale = Math.min(1, availW / 1390, availH / 610);
+      zoomLevel = Math.max(0.45, +scale.toFixed(2));
+      applyZoom();
+    }
+    function applyZoom() {
+      document.getElementById('workflowStage').style.transform = `scale(${zoomLevel})`;
+      document.getElementById('zoomLabel').textContent = Math.round(zoomLevel * 100) + '%';
+    }
+
+    // ===== INTERACTIVE 3-GATE DIP SCORE SIMULATOR (OPTION 2) =====
+    function setSeg(type, val, btn) {
+      simState[type] = val;
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const pb = Number(document.getElementById('inPullback').value);
+      const ret1y = Number(document.getElementById('inRet1y').value);
+      const rsi = Number(document.getElementById('inRsi').value);
+      const emaPts = simState.ema;
+      const macdPts = simState.macd;
+
+      // 1. Pullback Sweet Spot (max 25 pts: -10% to -20% = 25)
+      let pbPts = 0;
+      if (pb <= -10 && pb >= -20) pbPts = 25;
+      else if (pb < -20 && pb >= -28) pbPts = Math.max(8, Math.round(25 - ((-20 - pb) * 2.1)));
+      else if (pb > -10 && pb <= -5) pbPts = Math.round(12 + ((-pb - 5) * 2.4));
+      else pbPts = 5;
+
+      // 2. 1Y Momentum (max 15 pts)
+      let retPts = Math.min(15, Math.round((ret1y / 80) * 15));
+
+      // 3. RSI(14) Zone (max 20 pts: 30-50 = 20)
+      let rsiPts = 0;
+      if (rsi >= 30 && rsi <= 50) rsiPts = 20;
+      else if (rsi < 30) rsiPts = Math.max(8, 20 - (30 - rsi));
+      else rsiPts = Math.max(4, Math.round(20 - (rsi - 50) * 0.65));
+
+      const total = Math.min(100, pbPts + retPts + emaPts + rsiPts + macdPts);
+
+      // Update labels
+      document.getElementById('valPullback').textContent = `${pb}%`;
+      document.getElementById('ptsPullback').textContent = `+${pbPts}/25`;
+      document.getElementById('valRet1y').textContent = `+${ret1y}%`;
+      document.getElementById('ptsRet1y').textContent = `+${retPts}/15`;
+      document.getElementById('ptsEma').textContent = `+${emaPts}/20`;
+      document.getElementById('valRsi').textContent = `${rsi}`;
+      document.getElementById('ptsRsi').textContent = `+${rsiPts}/20`;
+      document.getElementById('ptsMacd').textContent = `+${macdPts}/20`;
+
+      // Update Gauge SVG
+      document.getElementById('simScoreNum').textContent = total;
+      const circle = document.getElementById('gaugeCircle');
+      const circumference = 251.2;
+      circle.style.strokeDashoffset = circumference - (total / 100) * circumference;
+
+      const badge = document.getElementById('simVerdictBadge');
+      const desc = document.getElementById('simVerdictDesc');
+      const isStrict = ret1y >= 50 && pb <= -10 && pb >= -20;
+      const isRelaxed = !isStrict && ret1y >= 15 && pb <= -6 && pb >= -28;
+
+      if (isStrict) {
+        circle.style.stroke = '#34d399';
+        badge.className = 'verdict-badge verdict-strict';
+        badge.textContent = '★ Strict Match';
+        desc.textContent = `ผ่านเกณฑ์หลักครบถ้วน! ขาขึ้น +${ret1y}% และย่อตัวในโซน Sweet Spot (${pb}%) จัดอันดับอยู่ด้านบนสุดของ Top 10`;
+      } else if (isRelaxed) {
+        circle.style.stroke = '#fbbf24';
+        badge.className = 'verdict-badge verdict-relaxed';
+        badge.textContent = '◎ Relaxed Filter';
+        desc.textContent = `ยังไม่เข้าเกณฑ์ Strict (+50% / ย่อ -10% ถึง -20%) แต่ระบบ Progressive Relaxed Filter จะดึงเข้าเติมให้ครบ Top 10`;
+      } else {
+        circle.style.stroke = '#fb7185';
+        badge.className = 'verdict-badge verdict-miss';
+        badge.textContent = '✕ Near Miss / Filtered Out';
+        desc.textContent = `หลุดโซนคัดกรองหลัก (เทรนด์ขาขึ้นอ่อนหรือย่อลึก/ตื้นเกินไป) ระบบจะคัดออกโดยอัตโนมัติ`;
+      }
+    }
+
+    // ===== TERMINAL LOGS & PIPELINE SIMULATION =====
+    function nowTs() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function addLog(type, msg) {
+      const box = document.getElementById('terminalBox');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      const cls = type === 'ok' ? 'log-ok' : type === 'warn' ? 'log-warn' : type === 'purple' ? 'log-purple' : 'log-info';
+      line.innerHTML = `<span class="log-ts">[${nowTs()}]</span><span class="${cls}">${msg}</span>`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+
+      const mini = document.getElementById('miniLogText');
+      if (mini) mini.textContent = `[${nowTs()}] ${msg}`;
+    }
+
+    function clearLogs() {
+      document.getElementById('terminalBox').innerHTML = '';
+      addLog('info', 'Terminal cleared. Ready for next AI Workflow run.');
+    }
+
+    async function runSimulation() {
+      if (isSimulating) return;
+      isSimulating = true;
+      const btn = document.getElementById('btnRunSim');
+      btn.classList.add('running');
+      btn.textContent = '⏳ Simulating...';
+
+      // Reset states
+      document.querySelectorAll('.wf-node').forEach(n => n.classList.remove('sim-active', 'sim-done'));
+      document.querySelectorAll('.cable-flow').forEach(c => c.classList.remove('active-pulse'));
+
+      const steps = [
+        {
+          nodes: ['cron'], cables: [1], step: 1,
+          log: ['info', 'Triggering GitHub Actions workflow (daily-scan.yml)...']
+        },
+        {
+          nodes: ['calendar'], cables: [2], step: 1,
+          log: ['info', 'Checking market_calendar.py -> SET: OPEN | NYSE: OPEN (Auto DST verified)']
+        },
+        {
+          nodes: ['us', 'th', 'etf', 'fund'], cables: [3], step: 2,
+          log: ['info', 'Fetching 1Y history: US(104), SET100(104), ETFs(55), Thai Funds(68) = 331 assets...']
+        },
+        {
+          nodes: ['engine'], cables: [4], step: 3,
+          log: ['ok', '3-Gate AI Engine: Computing EMA200, RSI(14), MACD(12,26,9) & Dip Score (0-100)...']
+        },
+        {
+          nodes: ['pwa', 'json', 'pdf', 'line'], cables: [5], step: 5,
+          log: ['purple', 'Delivered: screener_results.json committed, PWA updated, 1-Page PDF emailed, LINE OA ready!']
+        },
+        {
+          nodes: ['alert-us', 'alert-th', 'alert-etf', 'alert-fund'], cables: [], step: 5,
+          log: ['ok', 'Live Alerts Published: Top 10 x 4 markets displayed on Canvas & Today Output Log!']
+        }
+      ];
+
+      for (const s of steps) {
+        s.nodes.forEach(id => {
+          const el = document.getElementById('node-' + id);
+          if (el) el.classList.add('sim-active');
+        });
+        s.cables.forEach(st => {
+          document.querySelectorAll(`.cable-flow[data-stage="${st}"]`).forEach(c => c.classList.add('active-pulse'));
+        });
+        addLog(s.log[0], s.log[1]);
+        await new Promise(r => setTimeout(r, 850));
+
+        s.nodes.forEach(id => {
+          const el = document.getElementById('node-' + id);
+          if (el) {
+            el.classList.remove('sim-active');
+            el.classList.add('sim-done');
+          }
+        });
+      }
+
+      document.querySelectorAll('.cable-flow').forEach(c => c.classList.remove('active-pulse'));
+      addLog('ok', '✓ Workflow Simulation completed in 4.2s — All 4 categories Top 10 ready.');
+
+      btn.classList.remove('running');
+      btn.textContent = '▶ Run Simulation';
+      isSimulating = false;
+    }
+
+    async function simulateMarket(catKey) {
+      selectStep(2);
+      highlightPanel('panelTerminal');
+      const labels = {
+        all: 'Full 4-Market Scan (331 assets)',
+        thai_stocks: 'Thai SET100 (104 tickers .BK)',
+        us_stocks: 'US Stocks (104 S&P/Nasdaq tickers)',
+        foreign_etfs: 'Foreign ETFs (55 tickers)',
+        thai_funds: 'Thai Mutual Funds (68 NAVs via Finnomena v2)'
+      };
+      addLog('info', `Manual trigger: ${labels[catKey] || catKey}`);
+      await new Promise(r => setTimeout(r, 450));
+      addLog('info', 'Validating market_calendar.py & DST offset...');
+      await new Promise(r => setTimeout(r, 450));
+      addLog('ok', '3-Gate Screening complete -> Applying Progressive Relaxed Filter for Top 10');
+      await new Promise(r => setTimeout(r, 450));
+      addLog('purple', 'Generated 1-Page PDF Report & dispatched via Gmail SMTP ✓');
+
+      // Append simulated entry to Today's Dispatched Outputs preview
+      const catNames = {
+        all: 'ทุกตลาด (4 หมวด)',
+        thai_stocks: '🇹🇭 หุ้นไทย (SET100)',
+        us_stocks: '🇺🇸 หุ้นอเมริกา (US Stocks)',
+        foreign_etfs: '🌍 กองทุนนอก (Foreign ETFs)',
+        thai_funds: '🏛️ กองทุนไทย (NAV)'
+      };
+      const topPicks = [];
+      if (liveData && liveData.categories) {
+        if (catKey === 'all') {
+          Object.values(liveData.categories).forEach(c => {
+            if (c.items && c.items[0]) {
+              topPicks.push(`${c.items[0].display_ticker || c.items[0].ticker} (${c.items[0].dip_score})`);
+            }
+          });
+        } else if (liveData.categories[catKey] && liveData.categories[catKey].items) {
+          liveData.categories[catKey].items.slice(0, 3).forEach(it => {
+            topPicks.push(`${it.display_ticker || it.ticker} (${it.dip_score})`);
+          });
+        }
+      }
+      simDispatches.unshift({
+        id: 'sim-' + Date.now(),
+        date_ict: getTodayIctDateStr(),
+        time_ict: nowTs().slice(0, 5),
+        category: catKey,
+        category_label: catNames[catKey] || catKey,
+        channel: catKey === 'all' ? 'PWA + JSON' : 'PDF Email',
+        session: 'manual',
+        status: 'sim',
+        summary: `จำลองส่งรายงานทดสอบ (${labels[catKey] || catKey})`,
+        top_picks: topPicks
+      });
+      renderDispatchPanel();
+    }
+
+    // ===== TODAY'S DISPATCHED OUTPUTS (REAL notification_log.json + TODAY SCHEDULE) =====
+    let notificationLogData = null;
+    let simDispatches = [];
+    let currentDispatchFilter = 'all';
+
+    const TODAY_SCHEDULE_SLOTS = [
+      { time: '06:00', category: 'all', category_label: 'ทุกตลาด (4 หมวด)', channel: 'PWA + JSON', session: 'daily', summary: 'สแกนอัตโนมัติทุกเช้า 331 สินทรัพย์ → อัปเดต PWA & JSON' },
+      { time: '06:00', category: 'us_stocks', category_label: '🇺🇸 หุ้นอเมริกา (US Stocks)', channel: 'PDF Email', session: 'close', summary: 'สรุปเช้าหลังปิดตลาดสหรัฐฯ (Top 10 + แผนราคา)' },
+      { time: '10:30', category: 'thai_stocks', category_label: '🇹🇭 หุ้นไทย (SET100)', channel: 'PDF Email', session: 'morning', summary: 'รอบเปิดตลาดเช้า +30 นาที (Top 10 + Stop Loss)' },
+      { time: '14:00', category: 'foreign_etfs', category_label: '🌍 กองทุนนอก (Foreign ETFs)', channel: 'PDF Email', session: 'daily', summary: 'อัปเดตราคาวันถัดไป ก่อนเวลาตัดรอบซื้อขาย 15:30 น.' },
+      { time: '17:00', category: 'thai_stocks', category_label: '🇹🇭 หุ้นไทย (SET100)', channel: 'PDF Email', session: 'close', summary: 'รอบปิดตลาดเย็น +30 นาที (Top 10 + แผนราคา)' },
+      { time: '20:30', category: 'thai_funds', category_label: '🏛️ กองทุนไทย (NAV)', channel: 'PDF Email', session: 'daily', summary: 'อัปเดต NAV ช่วงค่ำ +30 นาที (ยึดตัดรอบ 15:30 น.)' },
+      { time: '22:00', category: 'us_stocks', category_label: '🇺🇸 หุ้นอเมริกา (US Stocks)', channel: 'PDF Email', session: 'morning', summary: 'รอบเปิดตลาดสหรัฐฯ +30 นาที (Top 10 + Stop Loss)' }
+    ];
+
+    function getTodayIctDateStr() {
+      const now = new Date();
+      const ict = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
+      const y = ict.getFullYear();
+      const m = String(ict.getMonth() + 1).padStart(2, '0');
+      const d = String(ict.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    async function loadNotificationLog() {
+      try {
+        const res = await fetch('data/notification_log.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        notificationLogData = await res.json();
+      } catch (err) {
+        notificationLogData = null;
+      }
+      renderDispatchPanel();
+    }
+
+    function openTodayOutputs() {
+      switchView('command');
+      selectStep(5);
+      const panel = document.getElementById('panelDispatchLog');
+      if (panel) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        panel.style.borderColor = '#34d399';
+        setTimeout(() => { panel.style.borderColor = ''; }, 1800);
+      }
+    }
+
+    function setDispatchFilter(filter, btn) {
+      currentDispatchFilter = filter;
+      document.querySelectorAll('.disp-filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderDispatchPanel();
+    }
+
+    function buildTodayDispatchRows() {
+      const targetDate = (notificationLogData && notificationLogData.date_ict) || getTodayIctDateStr();
+      const realEntries = (notificationLogData && Array.isArray(notificationLogData.entries))
+        ? notificationLogData.entries.filter(e => e.date_ict === targetDate)
+        : [];
+
+      // Fallback: if no notification_log.json entry yet, synthesize from screener_results.json if available
+      if (realEntries.length === 0 && liveData && liveData.generated_at_ict) {
+        const picks = [];
+        Object.values(liveData.categories || {}).forEach(c => {
+          if (c.items && c.items[0]) {
+            picks.push(`${c.items[0].display_ticker || c.items[0].ticker} (${c.items[0].dip_score})`);
+          }
+        });
+        const tMatch = String(liveData.generated_at_ict).match(/(\d{2}:\d{2})/);
+        realEntries.push({
+          id: 'fallback-daily',
+          date_ict: targetDate,
+          time_ict: tMatch ? tMatch[1] : '06:00',
+          category: 'all',
+          category_label: 'ทุกตลาด (4 หมวด)',
+          channel: 'PWA + JSON',
+          session: 'daily',
+          status: 'sent',
+          summary: `อัปเดต screener_results.json ล่าสุด (${liveData.generated_at_ict})`,
+          top_picks: picks
+        });
+      }
+
+      const sentKeys = new Set(realEntries.map(e => `${e.category}:${e.session}`));
+      const upcomingRows = TODAY_SCHEDULE_SLOTS
+        .filter(slot => !sentKeys.has(`${slot.category}:${slot.session}`))
+        .map(slot => ({
+          id: `upcoming-${slot.category}-${slot.session}`,
+          date_ict: targetDate,
+          time_ict: slot.time,
+          category: slot.category,
+          category_label: slot.category_label,
+          channel: slot.channel,
+          session: slot.session,
+          status: 'upcoming',
+          summary: slot.summary,
+          top_picks: []
+        }));
+
+      return { targetDate, sentRows: [...simDispatches, ...realEntries], upcomingRows };
+    }
+
+    function renderDispatchPanel() {
+      const { targetDate, sentRows, upcomingRows } = buildTodayDispatchRows();
+      const realSentCount = sentRows.filter(r => r.status === 'sent').length;
+      const totalSentOrSim = sentRows.length;
+
+      const cCount = document.getElementById('canvasSentCount');
+      if (cCount) cCount.textContent = totalSentOrSim;
+
+      const sentBadge = document.getElementById('dispSentBadge');
+      if (sentBadge) sentBadge.textContent = `✅ ส่งแล้ว ${totalSentOrSim} รายการ`;
+
+      const upBadge = document.getElementById('dispUpcomingBadge');
+      if (upBadge) upBadge.textContent = `⏳ รอส่ง ${upcomingRows.length} รอบ`;
+
+      const dateTag = document.getElementById('dispDateTag');
+      if (dateTag) dateTag.textContent = `วันที่ ${targetDate} (ICT)`;
+
+      let rows = [];
+      if (currentDispatchFilter === 'sent') rows = sentRows;
+      else if (currentDispatchFilter === 'upcoming') rows = upcomingRows;
+      else rows = [...sentRows, ...upcomingRows];
+
+      const listEl = document.getElementById('dispatchList');
+      if (!listEl) return;
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; font-size:12px; padding:10px 4px;">ยังไม่มีรายการในหมวดนี้สำหรับวันนี้ (${targetDate})</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(r => {
+        const rowCls = r.status === 'sent' ? 'is-sent' : r.status === 'sim' ? 'is-sim' : 'is-upcoming';
+        const stCls = r.status === 'sent' ? 'sent' : r.status === 'sim' ? 'sim' : 'upcoming';
+        const stText = r.status === 'sent' ? '✅ ส่งแล้ว' : r.status === 'sim' ? '🧪 จำลองส่ง' : '⏳ รอส่งรอบถัดไป';
+        const picksHtml = (r.top_picks && r.top_picks.length)
+          ? `<div class="disp-picks">${r.top_picks.map(p => `<span class="pick-chip">${p}</span>`).join('')}</div>`
+          : '';
+        const pdfNote = r.pdf_filename ? ` <span class="mono" style="font-size:10px; color:#64748b;">(${r.pdf_filename})</span>` : '';
+        return `
+          <div class="dispatch-row ${rowCls}">
+            <div class="disp-time">${r.time_ict} น.</div>
+            <div class="disp-cat">${r.category_label}</div>
+            <div class="disp-channel">${r.channel}</div>
+            <div class="disp-summary">${r.summary}${pdfNote}${picksHtml}</div>
+            <div class="disp-status ${stCls}">${stText}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== INIT =====
+    window.addEventListener('DOMContentLoaded', () => {
+      selectNode('engine');
+      updateSimulator();
+      fitCanvas();
+      addLog('info', 'Dip Hunter AI Workflow Automation Engine initialized.');
+      addLog('info', 'Pipeline: Cron -> Market Gate -> 4 Markets (331) -> 3-Gate Engine -> 4 Outputs.');
+      loadLiveData().then(() => loadNotificationLog());
+    });
+    window.addEventListener('resize', fitCanvas);
+  </script>
+</body>
+</html>

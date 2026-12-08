@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "updated_at_ict": "08/12/2026 06:47 ICT",
+  "date_ict": "2026-12-08",
+  "entries": [
+    {
+      "id": "2026-12-08-all-daily-pwa+json",
+      "date_ict": "2026-12-08",
+      "time_ict": "06:47",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json ครบ 4 หมวด (331 สินทรัพย์ • Strict 26 ตัว)",
+      "top_picks": [
+        "XOM (96)",
+        "PLANB (93)",
+        "XLE (88)",
+        "TISCOAI (85)"
+      ],
+      "pdf_filename": ""
+    }
+  ]
+}

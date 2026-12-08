@@ -68,15 +68,25 @@ jobs:
         run: |
           python scripts/build_local_html.py --data data/screener_results.json --output dip-hunter-local.html
 
-      - name: Commit & Push updated screener_results.json and local HTML
+      - name: Record output in notification_log.json
+        run: |
+          python scripts/log_notification.py \
+            --category all \
+            --channel "PWA + JSON" \
+            --session daily \
+            --status sent \
+            --scan-json data/screener_results.json
+
+      - name: Commit & Push updated screener_results.json, notification log and local HTML
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet data/screener_results.json dip-hunter-local.html; then
-            echo "No changes in data/screener_results.json or dip-hunter-local.html — skipping commit."
+          if git diff --quiet data/screener_results.json data/notification_log.json dip-hunter-local.html; then
+            echo "No changes in scan data — skipping commit."
           else
-            git add data/screener_results.json dip-hunter-local.html
+            git add data/screener_results.json data/notification_log.json dip-hunter-local.html
             SCAN_DATE=$(TZ='Asia/Bangkok' date '+%Y-%m-%d %H:%M ICT')
-            git commit -m "chore(data): update daily dip scan & local HTML ($SCAN_DATE)"
+            git commit -m "chore(data): update daily dip scan & notification log ($SCAN_DATE)"
+            git pull --rebase || true
             git push
           fi
