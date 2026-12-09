@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "09/12/2026 18:33 ICT",
+  "updated_at_ict": "09/12/2026 22:17 ICT",
   "date_ict": "2026-12-09",
   "entries": [
+    {
+      "id": "2026-12-09-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-09",
+      "time_ict": "22:17",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 0 ตัว)",
+      "top_picks": [
+        "SCBKEQTG (67)",
+        "K-SET50 (72)",
+        "SCBNK225 (72)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-09.pdf"
+    },
     {
       "id": "2026-12-09-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-09",
