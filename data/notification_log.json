@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "09/12/2026 06:51 ICT",
+  "updated_at_ict": "09/12/2026 12:01 ICT",
   "date_ict": "2026-12-09",
   "entries": [
+    {
+      "id": "2026-12-09-thai_stocks-midday-pdfemail",
+      "date_ict": "2026-12-09",
+      "time_ict": "12:01",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "midday",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 16 ตัว)",
+      "top_picks": [
+        "GUNKUL (100)",
+        "STECON (96)",
+        "PLANB (95)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Midday_2026-12-09.pdf"
+    },
     {
       "id": "2026-12-09-us_stocks-close-pdfemail",
       "date_ict": "2026-12-09",
