@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "10/12/2026 06:53 ICT",
+  "updated_at_ict": "10/12/2026 23:34 ICT",
   "date_ict": "2026-12-10",
   "entries": [
+    {
+      "id": "2026-12-10-us_stocks-morning-pdfemail",
+      "date_ict": "2026-12-10",
+      "time_ict": "23:34",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "morning",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
+      "top_picks": [
+        "XOM (92)",
+        "CRWD (88)",
+        "PWR (88)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Open_2026-12-10.pdf"
+    },
     {
       "id": "2026-12-10-us_stocks-close-pdfemail",
       "date_ict": "2026-12-10",
