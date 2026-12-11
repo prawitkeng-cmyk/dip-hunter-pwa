@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "12/12/2026 06:56 ICT",
+  "updated_at_ict": "12/12/2026 06:57 ICT",
   "date_ict": "2026-12-12",
   "entries": [
+    {
+      "id": "2026-12-12-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-12",
+      "time_ict": "06:57",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
+      "top_picks": [
+        "CRWD (92)",
+        "ANET (87)",
+        "FTNT (78)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-12.pdf"
+    },
     {
       "id": "2026-12-12-all-daily-pwa+json",
       "date_ict": "2026-12-12",
