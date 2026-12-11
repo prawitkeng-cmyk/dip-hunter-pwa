@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "11/12/2026 12:10 ICT",
+  "updated_at_ict": "11/12/2026 15:47 ICT",
   "date_ict": "2026-12-11",
   "entries": [
+    {
+      "id": "2026-12-11-foreign_etfs-daily-pdfemail",
+      "date_ict": "2026-12-11",
+      "time_ict": "15:47",
+      "category": "foreign_etfs",
+      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 2 ตัว)",
+      "top_picks": [
+        "XLE (91)",
+        "EWY (72)",
+        "HACK (69)"
+      ],
+      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-11.pdf"
+    },
     {
       "id": "2026-12-11-thai_stocks-midday-pdfemail",
       "date_ict": "2026-12-11",
