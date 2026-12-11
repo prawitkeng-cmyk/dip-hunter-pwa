@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "11/12/2026 23:30 ICT",
-  "date_ict": "2026-12-11",
+  "updated_at_ict": "12/12/2026 06:56 ICT",
+  "date_ict": "2026-12-12",
   "entries": [
+    {
+      "id": "2026-12-12-all-daily-pwa+json",
+      "date_ict": "2026-12-12",
+      "time_ict": "06:56",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 23 ตัว)",
+      "top_picks": [
+        "CRWD (92)",
+        "TTB (91)",
+        "EWY (74)",
+        "SCBKEQTG (74)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-11-us_stocks-morning-pdfemail",
       "date_ict": "2026-12-11",
