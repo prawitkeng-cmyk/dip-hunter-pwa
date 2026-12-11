@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "11/12/2026 15:47 ICT",
+  "updated_at_ict": "11/12/2026 18:22 ICT",
   "date_ict": "2026-12-11",
   "entries": [
+    {
+      "id": "2026-12-11-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-11",
+      "time_ict": "18:22",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 13 ตัว)",
+      "top_picks": [
+        "TTB (91)",
+        "PTTEP (90)",
+        "BGRIM (89)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-11.pdf"
+    },
     {
       "id": "2026-12-11-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-11",
