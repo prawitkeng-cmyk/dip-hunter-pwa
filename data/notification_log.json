@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "14/12/2026 22:30 ICT",
+  "updated_at_ict": "14/12/2026 23:37 ICT",
   "date_ict": "2026-12-14",
   "entries": [
+    {
+      "id": "2026-12-14-us_stocks-morning-pdfemail",
+      "date_ict": "2026-12-14",
+      "time_ict": "23:37",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "morning",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
+      "top_picks": [
+        "CRWD (92)",
+        "FTNT (79)",
+        "TXN (79)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Open_2026-12-14.pdf"
+    },
     {
       "id": "2026-12-14-thai_funds-daily-pdfemail",
       "date_ict": "2026-12-14",
