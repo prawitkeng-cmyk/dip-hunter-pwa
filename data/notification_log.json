@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "14/12/2026 06:50 ICT",
+  "updated_at_ict": "14/12/2026 12:21 ICT",
   "date_ict": "2026-12-14",
   "entries": [
+    {
+      "id": "2026-12-14-thai_stocks-midday-pdfemail",
+      "date_ict": "2026-12-14",
+      "time_ict": "12:21",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "midday",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 13 ตัว)",
+      "top_picks": [
+        "JMART (94)",
+        "WHA (90)",
+        "PSL (89)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Midday_2026-12-14.pdf"
+    },
     {
       "id": "2026-12-14-all-daily-pwa+json",
       "date_ict": "2026-12-14",
