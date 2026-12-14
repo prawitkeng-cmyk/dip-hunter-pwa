@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "14/12/2026 16:24 ICT",
+  "updated_at_ict": "14/12/2026 18:45 ICT",
   "date_ict": "2026-12-14",
   "entries": [
+    {
+      "id": "2026-12-14-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-14",
+      "time_ict": "18:45",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 15 ตัว)",
+      "top_picks": [
+        "JMART (95)",
+        "PSL (92)",
+        "SCC (91)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-14.pdf"
+    },
     {
       "id": "2026-12-14-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-14",
