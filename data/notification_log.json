@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "14/12/2026 18:45 ICT",
+  "updated_at_ict": "14/12/2026 22:30 ICT",
   "date_ict": "2026-12-14",
   "entries": [
+    {
+      "id": "2026-12-14-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-14",
+      "time_ict": "22:30",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 1 ตัว)",
+      "top_picks": [
+        "SCBKEQTG (75)",
+        "KKP SEMICON-H (63)",
+        "K-STAR-A(A) (73)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-14.pdf"
+    },
     {
       "id": "2026-12-14-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-14",
