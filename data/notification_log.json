@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "15/12/2026 15:53 ICT",
+  "updated_at_ict": "15/12/2026 18:28 ICT",
   "date_ict": "2026-12-15",
   "entries": [
+    {
+      "id": "2026-12-15-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-15",
+      "time_ict": "18:28",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 17 ตัว)",
+      "top_picks": [
+        "GUNKUL (100)",
+        "STECON (94)",
+        "PSL (92)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-15.pdf"
+    },
     {
       "id": "2026-12-15-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-15",
