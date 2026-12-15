@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "14/12/2026 23:37 ICT",
-  "date_ict": "2026-12-14",
+  "updated_at_ict": "15/12/2026 07:00 ICT",
+  "date_ict": "2026-12-15",
   "entries": [
+    {
+      "id": "2026-12-15-all-daily-pwa+json",
+      "date_ict": "2026-12-15",
+      "time_ict": "07:00",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 28 ตัว)",
+      "top_picks": [
+        "ANET (85)",
+        "JMART (95)",
+        "EWY (75)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-14-us_stocks-morning-pdfemail",
       "date_ict": "2026-12-14",
