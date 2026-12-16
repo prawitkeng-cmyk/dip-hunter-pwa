@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "15/12/2026 23:31 ICT",
-  "date_ict": "2026-12-15",
+  "updated_at_ict": "16/12/2026 07:01 ICT",
+  "date_ict": "2026-12-16",
   "entries": [
+    {
+      "id": "2026-12-16-all-daily-pwa+json",
+      "date_ict": "2026-12-16",
+      "time_ict": "07:01",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 26 ตัว)",
+      "top_picks": [
+        "ANET (84)",
+        "GUNKUL (100)",
+        "XLE (55)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-15-us_stocks-morning-pdfemail",
       "date_ict": "2026-12-15",
