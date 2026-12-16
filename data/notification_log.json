@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "16/12/2026 22:35 ICT",
-  "date_ict": "2026-12-16",
+  "updated_at_ict": "17/12/2026 06:23 ICT",
+  "date_ict": "2026-12-17",
   "entries": [
+    {
+      "id": "2026-12-17-all-daily-pwa+json",
+      "date_ict": "2026-12-17",
+      "time_ict": "06:23",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 28 ตัว)",
+      "top_picks": [
+        "SNOW (95)",
+        "GUNKUL (100)",
+        "EWY (75)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-16-us_stocks-morning-pdfemail",
       "date_ict": "2026-12-16",
