@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "20/12/2026 06:17 ICT",
-  "date_ict": "2026-12-20",
+  "updated_at_ict": "21/12/2026 08:45 ICT",
+  "date_ict": "2026-12-21",
   "entries": [
+    {
+      "id": "2026-12-21-all-daily-pwa+json",
+      "date_ict": "2026-12-21",
+      "time_ict": "08:45",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 36 ตัว)",
+      "top_picks": [
+        "SNOW (90)",
+        "GUNKUL (97)",
+        "XLE (89)",
+        "SCBKEQTG (77)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-20-all-daily-pwa+json",
       "date_ict": "2026-12-20",
