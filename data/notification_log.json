@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "21/12/2026 22:42 ICT",
-  "date_ict": "2026-12-21",
+  "updated_at_ict": "22/12/2026 06:27 ICT",
+  "date_ict": "2026-12-22",
   "entries": [
+    {
+      "id": "2026-12-22-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-22",
+      "time_ict": "06:27",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 10 ตัว)",
+      "top_picks": [
+        "SNOW (89)",
+        "AMD (88)",
+        "XOM (88)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-22.pdf"
+    },
     {
       "id": "2026-12-21-us_stocks-morning-pdfemail",
       "date_ict": "2026-12-21",
@@ -1018,23 +1035,6 @@
         "ES-GTECH (65)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-08-thai_funds-daily-pdfemail",
-      "date_ict": "2026-12-08",
-      "time_ict": "21:41",
-      "category": "thai_funds",
-      "category_label": "🏛️ กองทุนไทย (NAV)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 0 ตัว)",
-      "top_picks": [
-        "ES-GTECH (65)",
-        "DAOL-GTECH (65)",
-        "SCBKEQTG (63)"
-      ],
-      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-08.pdf"
     }
   ]
 }
