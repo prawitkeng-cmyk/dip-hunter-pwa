@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "21/12/2026 08:45 ICT",
+  "updated_at_ict": "21/12/2026 11:25 ICT",
   "date_ict": "2026-12-21",
   "entries": [
+    {
+      "id": "2026-12-21-thai_stocks-morning-pdfemail",
+      "date_ict": "2026-12-21",
+      "time_ict": "11:25",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "morning",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 18 ตัว)",
+      "top_picks": [
+        "GUNKUL (96)",
+        "STECON (93)",
+        "JMART (93)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-21.pdf"
+    },
     {
       "id": "2026-12-21-all-daily-pwa+json",
       "date_ict": "2026-12-21",
