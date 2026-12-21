@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "21/12/2026 17:42 ICT",
+  "updated_at_ict": "21/12/2026 21:23 ICT",
   "date_ict": "2026-12-21",
   "entries": [
+    {
+      "id": "2026-12-21-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-21",
+      "time_ict": "21:23",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 6 ตัว)",
+      "top_picks": [
+        "LHSEMICON-A (77)",
+        "KKP SEMICON-H (77)",
+        "SCBSEMI(A) (76)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-21.pdf"
+    },
     {
       "id": "2026-12-21-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-21",
@@ -1018,24 +1035,6 @@
         "TTB (94)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-08.pdf"
-    },
-    {
-      "id": "2026-12-08-all-daily-pwa+json",
-      "date_ict": "2026-12-08",
-      "time_ict": "06:47",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json ครบ 4 หมวด (331 สินทรัพย์ • Strict 26 ตัว)",
-      "top_picks": [
-        "XOM (96)",
-        "PLANB (93)",
-        "XLE (88)",
-        "TISCOAI (85)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
