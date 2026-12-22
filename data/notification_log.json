@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "23/12/2026 03:00 ICT",
+  "updated_at_ict": "23/12/2026 03:42 ICT",
   "date_ict": "2026-12-23",
   "entries": [
+    {
+      "id": "2026-12-23-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-23",
+      "time_ict": "03:42",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 6 ตัว)",
+      "top_picks": [
+        "XOM (92)",
+        "SNOW (91)",
+        "LLY (75)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-23.pdf"
+    },
     {
       "id": "2026-12-23-thai_funds-daily-pdfemail",
       "date_ict": "2026-12-23",
@@ -1018,23 +1035,6 @@
         "ANET (81)"
       ],
       "pdf_filename": "DipHunter_USStocks_Open_2026-12-09.pdf"
-    },
-    {
-      "id": "2026-12-09-thai_funds-daily-pdfemail",
-      "date_ict": "2026-12-09",
-      "time_ict": "22:17",
-      "category": "thai_funds",
-      "category_label": "🏛️ กองทุนไทย (NAV)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 0 ตัว)",
-      "top_picks": [
-        "SCBKEQTG (67)",
-        "K-SET50 (72)",
-        "SCBNK225 (72)"
-      ],
-      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-09.pdf"
     }
   ]
 }
