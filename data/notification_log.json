@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "22/12/2026 17:39 ICT",
+  "updated_at_ict": "22/12/2026 21:42 ICT",
   "date_ict": "2026-12-22",
   "entries": [
+    {
+      "id": "2026-12-22-foreign_etfs-daily-pdfemail",
+      "date_ict": "2026-12-22",
+      "time_ict": "21:42",
+      "category": "foreign_etfs",
+      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 4 ตัว)",
+      "top_picks": [
+        "XLE (89)",
+        "EWY (75)",
+        "SOXX (70)"
+      ],
+      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-22.pdf"
+    },
     {
       "id": "2026-12-22-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-22",
@@ -1018,23 +1035,6 @@
         "SKYY (76)"
       ],
       "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-09.pdf"
-    },
-    {
-      "id": "2026-12-09-thai_stocks-midday-pdfemail",
-      "date_ict": "2026-12-09",
-      "time_ict": "12:01",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "midday",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 16 ตัว)",
-      "top_picks": [
-        "GUNKUL (100)",
-        "STECON (96)",
-        "PLANB (95)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Midday_2026-12-09.pdf"
     }
   ]
 }
