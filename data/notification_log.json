@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "22/12/2026 21:42 ICT",
-  "date_ict": "2026-12-22",
+  "updated_at_ict": "23/12/2026 00:20 ICT",
+  "date_ict": "2026-12-23",
   "entries": [
+    {
+      "id": "2026-12-23-thai_stocks-morning-pdfemail",
+      "date_ict": "2026-12-23",
+      "time_ict": "00:20",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "morning",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 18 ตัว)",
+      "top_picks": [
+        "KKP (99)",
+        "GUNKUL (97)",
+        "JMART (93)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-23.pdf"
+    },
     {
       "id": "2026-12-22-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-22",
@@ -1018,23 +1035,6 @@
         "PTTEP (94)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-09.pdf"
-    },
-    {
-      "id": "2026-12-09-foreign_etfs-daily-pdfemail",
-      "date_ict": "2026-12-09",
-      "time_ict": "15:56",
-      "category": "foreign_etfs",
-      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 1 ตัว)",
-      "top_picks": [
-        "XLE (87)",
-        "EWY (68)",
-        "SKYY (76)"
-      ],
-      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-09.pdf"
     }
   ]
 }
