@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "22/12/2026 10:39 ICT",
+  "updated_at_ict": "22/12/2026 17:39 ICT",
   "date_ict": "2026-12-22",
   "entries": [
+    {
+      "id": "2026-12-22-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-22",
+      "time_ict": "17:39",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 19 ตัว)",
+      "top_picks": [
+        "BGRIM (97)",
+        "KKP (96)",
+        "PTTEP (95)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-22.pdf"
+    },
     {
       "id": "2026-12-22-all-daily-pwa+json",
       "date_ict": "2026-12-22",
@@ -1018,23 +1035,6 @@
         "PLANB (95)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Midday_2026-12-09.pdf"
-    },
-    {
-      "id": "2026-12-09-us_stocks-close-pdfemail",
-      "date_ict": "2026-12-09",
-      "time_ict": "06:51",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 6 ตัว)",
-      "top_picks": [
-        "XOM (95)",
-        "SNOW (88)",
-        "PWR (88)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2026-12-09.pdf"
     }
   ]
 }
