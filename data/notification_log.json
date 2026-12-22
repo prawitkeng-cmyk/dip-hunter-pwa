@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "22/12/2026 06:27 ICT",
+  "updated_at_ict": "22/12/2026 10:39 ICT",
   "date_ict": "2026-12-22",
   "entries": [
+    {
+      "id": "2026-12-22-all-daily-pwa+json",
+      "date_ict": "2026-12-22",
+      "time_ict": "10:39",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 39 ตัว)",
+      "top_picks": [
+        "SNOW (89)",
+        "GUNKUL (97)",
+        "XLE (86)",
+        "LHSEMICON-A (77)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-22-us_stocks-close-pdfemail",
       "date_ict": "2026-12-22",
@@ -1017,24 +1035,6 @@
         "PWR (88)"
       ],
       "pdf_filename": "DipHunter_USStocks_Close_2026-12-09.pdf"
-    },
-    {
-      "id": "2026-12-09-all-daily-pwa+json",
-      "date_ict": "2026-12-09",
-      "time_ict": "06:49",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 22 ตัว)",
-      "top_picks": [
-        "XOM (95)",
-        "GUNKUL (100)",
-        "XLE (87)",
-        "ES-GTECH (65)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
