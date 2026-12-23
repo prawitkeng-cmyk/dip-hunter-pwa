@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "23/12/2026 10:01 ICT",
+  "updated_at_ict": "23/12/2026 10:04 ICT",
   "date_ict": "2026-12-23",
   "entries": [
+    {
+      "id": "2026-12-23-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-23",
+      "time_ict": "10:04",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 10 ตัว)",
+      "top_picks": [
+        "SNOW (89)",
+        "AMD (88)",
+        "XOM (88)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-23.pdf"
+    },
     {
       "id": "2026-12-23-all-daily-pwa+json",
       "date_ict": "2026-12-23",
@@ -20,23 +37,6 @@
         "LHSEMICON-A (77)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-23-us_stocks-close-pdfemail",
-      "date_ict": "2026-12-23",
-      "time_ict": "03:42",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 6 ตัว)",
-      "top_picks": [
-        "XOM (92)",
-        "SNOW (91)",
-        "LLY (75)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2026-12-23.pdf"
     },
     {
       "id": "2026-12-23-thai_funds-daily-pdfemail",
