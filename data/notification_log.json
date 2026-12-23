@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "23/12/2026 03:42 ICT",
+  "updated_at_ict": "23/12/2026 10:01 ICT",
   "date_ict": "2026-12-23",
   "entries": [
+    {
+      "id": "2026-12-23-all-daily-pwa+json",
+      "date_ict": "2026-12-23",
+      "time_ict": "10:01",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 39 ตัว)",
+      "top_picks": [
+        "SNOW (89)",
+        "BGRIM (97)",
+        "XLE (86)",
+        "LHSEMICON-A (77)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-23-us_stocks-close-pdfemail",
       "date_ict": "2026-12-23",
@@ -1018,23 +1036,6 @@
         "SCBKEQTG (67)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-09-us_stocks-morning-pdfemail",
-      "date_ict": "2026-12-09",
-      "time_ict": "23:38",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "morning",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 6 ตัว)",
-      "top_picks": [
-        "XOM (92)",
-        "PWR (83)",
-        "ANET (81)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Open_2026-12-09.pdf"
     }
   ]
 }
