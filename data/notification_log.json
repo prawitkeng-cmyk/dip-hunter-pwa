@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "23/12/2026 21:29 ICT",
+  "updated_at_ict": "23/12/2026 23:58 ICT",
   "date_ict": "2026-12-23",
   "entries": [
+    {
+      "id": "2026-12-23-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-23",
+      "time_ict": "23:58",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 19 ตัว)",
+      "top_picks": [
+        "KKP (97)",
+        "PTTEP (95)",
+        "STECON (94)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-23.pdf"
+    },
     {
       "id": "2026-12-23-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-23",
@@ -19,23 +36,6 @@
         "SOXX (77)"
       ],
       "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-23.pdf"
-    },
-    {
-      "id": "2026-12-23-thai_stocks-close-pdfemail",
-      "date_ict": "2026-12-23",
-      "time_ict": "17:40",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 19 ตัว)",
-      "top_picks": [
-        "KKP (97)",
-        "PTTEP (95)",
-        "STECON (94)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-23.pdf"
     },
     {
       "id": "2026-12-23-us_stocks-close-pdfemail",
