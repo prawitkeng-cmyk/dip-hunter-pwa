@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "24/12/2026 23:57 ICT",
-  "date_ict": "2026-12-24",
+  "updated_at_ict": "25/12/2026 02:38 ICT",
+  "date_ict": "2026-12-25",
   "entries": [
+    {
+      "id": "2026-12-25-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-25",
+      "time_ict": "02:38",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 5 ตัว)",
+      "top_picks": [
+        "SCBKEQTG (78)",
+        "LHSEMICON-A (72)",
+        "SCBSEMI(A) (71)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-25.pdf"
+    },
     {
       "id": "2026-12-24-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-24",
@@ -1018,23 +1035,6 @@
         "TISCOAI (71)"
       ],
       "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-11.pdf"
-    },
-    {
-      "id": "2026-12-11-thai_stocks-close-pdfemail",
-      "date_ict": "2026-12-11",
-      "time_ict": "18:22",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 13 ตัว)",
-      "top_picks": [
-        "TTB (91)",
-        "PTTEP (90)",
-        "BGRIM (89)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-11.pdf"
     }
   ]
 }
