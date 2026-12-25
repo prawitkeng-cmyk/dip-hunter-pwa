@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "25/12/2026 10:02 ICT",
+  "updated_at_ict": "25/12/2026 17:58 ICT",
   "date_ict": "2026-12-25",
   "entries": [
+    {
+      "id": "2026-12-25-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-25",
+      "time_ict": "17:58",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 17 ตัว)",
+      "top_picks": [
+        "GUNKUL (94)",
+        "PTTEP (93)",
+        "KKP (92)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-25.pdf"
+    },
     {
       "id": "2026-12-25-us_stocks-close-pdfemail",
       "date_ict": "2026-12-25",
@@ -1018,24 +1035,6 @@
         "FTNT (78)"
       ],
       "pdf_filename": "DipHunter_USStocks_Close_2026-12-12.pdf"
-    },
-    {
-      "id": "2026-12-12-all-daily-pwa+json",
-      "date_ict": "2026-12-12",
-      "time_ict": "06:56",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 23 ตัว)",
-      "top_picks": [
-        "CRWD (92)",
-        "TTB (91)",
-        "EWY (74)",
-        "SCBKEQTG (74)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
