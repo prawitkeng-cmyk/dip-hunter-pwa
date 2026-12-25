@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "25/12/2026 03:29 ICT",
+  "updated_at_ict": "25/12/2026 09:52 ICT",
   "date_ict": "2026-12-25",
   "entries": [
+    {
+      "id": "2026-12-25-all-daily-pwa+json",
+      "date_ict": "2026-12-25",
+      "time_ict": "09:52",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 35 ตัว)",
+      "top_picks": [
+        "XOM (90)",
+        "PTTEP (95)",
+        "XLE (86)",
+        "SCBKEQTG (78)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-25-us_stocks-close-pdfemail",
       "date_ict": "2026-12-25",
@@ -1018,23 +1036,6 @@
         "SCBKEQTG (74)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-11-us_stocks-morning-pdfemail",
-      "date_ict": "2026-12-11",
-      "time_ict": "23:30",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "morning",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
-      "top_picks": [
-        "CRWD (89)",
-        "NET (88)",
-        "ANET (86)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Open_2026-12-11.pdf"
     }
   ]
 }
