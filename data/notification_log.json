@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "25/12/2026 23:57 ICT",
-  "date_ict": "2026-12-25",
+  "updated_at_ict": "26/12/2026 09:43 ICT",
+  "date_ict": "2026-12-26",
   "entries": [
+    {
+      "id": "2026-12-26-all-daily-pwa+json",
+      "date_ict": "2026-12-26",
+      "time_ict": "09:43",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 32 ตัว)",
+      "top_picks": [
+        "XOM (90)",
+        "GUNKUL (94)",
+        "XLE (86)",
+        "SCBKEQTG (74)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-25-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-25",
@@ -1004,24 +1022,6 @@
       "id": "2026-12-14-all-daily-pwa+json",
       "date_ict": "2026-12-14",
       "time_ict": "06:50",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 23 ตัว)",
-      "top_picks": [
-        "CRWD (92)",
-        "TTB (91)",
-        "EWY (74)",
-        "SCBKEQTG (74)"
-      ],
-      "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-13-all-daily-pwa+json",
-      "date_ict": "2026-12-13",
-      "time_ict": "06:54",
       "category": "all",
       "category_label": "ทุกตลาด (4 หมวด)",
       "channel": "PWA + JSON",
