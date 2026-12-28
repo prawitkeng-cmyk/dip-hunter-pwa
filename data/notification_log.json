@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "29/12/2026 00:24 ICT",
+  "updated_at_ict": "29/12/2026 03:29 ICT",
   "date_ict": "2026-12-29",
   "entries": [
+    {
+      "id": "2026-12-29-thai_stocks-morning-pdfemail",
+      "date_ict": "2026-12-29",
+      "time_ict": "03:29",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "morning",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 17 ตัว)",
+      "top_picks": [
+        "GUNKUL (94)",
+        "PTTEP (93)",
+        "KKP (92)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-29.pdf"
+    },
     {
       "id": "2026-12-29-foreign_etfs-daily-pdfemail",
       "date_ict": "2026-12-29",
@@ -1019,23 +1036,6 @@
         "TXN (79)"
       ],
       "pdf_filename": "DipHunter_USStocks_Open_2026-12-14.pdf"
-    },
-    {
-      "id": "2026-12-14-thai_funds-daily-pdfemail",
-      "date_ict": "2026-12-14",
-      "time_ict": "22:30",
-      "category": "thai_funds",
-      "category_label": "🏛️ กองทุนไทย (NAV)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 1 ตัว)",
-      "top_picks": [
-        "SCBKEQTG (75)",
-        "KKP SEMICON-H (63)",
-        "K-STAR-A(A) (73)"
-      ],
-      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-14.pdf"
     }
   ]
 }
