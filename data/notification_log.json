@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "27/12/2026 09:10 ICT",
-  "date_ict": "2026-12-27",
+  "updated_at_ict": "28/12/2026 09:35 ICT",
+  "date_ict": "2026-12-28",
   "entries": [
+    {
+      "id": "2026-12-28-all-daily-pwa+json",
+      "date_ict": "2026-12-28",
+      "time_ict": "09:35",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 32 ตัว)",
+      "top_picks": [
+        "XOM (90)",
+        "GUNKUL (94)",
+        "XLE (86)",
+        "SCBKEQTG (74)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-27-all-daily-pwa+json",
       "date_ict": "2026-12-27",
@@ -1018,23 +1036,6 @@
         "HACK (71)"
       ],
       "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-14.pdf"
-    },
-    {
-      "id": "2026-12-14-thai_stocks-midday-pdfemail",
-      "date_ict": "2026-12-14",
-      "time_ict": "12:21",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "midday",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 13 ตัว)",
-      "top_picks": [
-        "JMART (94)",
-        "WHA (90)",
-        "PSL (89)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Midday_2026-12-14.pdf"
     }
   ]
 }
