@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "28/12/2026 09:35 ICT",
+  "updated_at_ict": "28/12/2026 19:08 ICT",
   "date_ict": "2026-12-28",
   "entries": [
+    {
+      "id": "2026-12-28-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-28",
+      "time_ict": "19:08",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 19 ตัว)",
+      "top_picks": [
+        "SPRC (96)",
+        "KKP (94)",
+        "GUNKUL (92)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-28.pdf"
+    },
     {
       "id": "2026-12-28-all-daily-pwa+json",
       "date_ict": "2026-12-28",
@@ -1019,23 +1036,6 @@
         "SCC (91)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-14.pdf"
-    },
-    {
-      "id": "2026-12-14-foreign_etfs-daily-pdfemail",
-      "date_ict": "2026-12-14",
-      "time_ict": "16:24",
-      "category": "foreign_etfs",
-      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 2 ตัว)",
-      "top_picks": [
-        "EWY (74)",
-        "XLE (66)",
-        "HACK (71)"
-      ],
-      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-14.pdf"
     }
   ]
 }
