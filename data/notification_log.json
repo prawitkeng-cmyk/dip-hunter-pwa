@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "29/12/2026 06:29 ICT",
+  "updated_at_ict": "29/12/2026 07:06 ICT",
   "date_ict": "2026-12-29",
   "entries": [
+    {
+      "id": "2026-12-29-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-29",
+      "time_ict": "07:06",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
+      "top_picks": [
+        "SNOW (87)",
+        "XOM (86)",
+        "AMD (85)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-29.pdf"
+    },
     {
       "id": "2026-12-29-thai_funds-daily-pdfemail",
       "date_ict": "2026-12-29",
@@ -1018,24 +1035,6 @@
         "CRWD (78)"
       ],
       "pdf_filename": "DipHunter_USStocks_Close_2026-12-15.pdf"
-    },
-    {
-      "id": "2026-12-15-all-daily-pwa+json",
-      "date_ict": "2026-12-15",
-      "time_ict": "07:00",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 28 ตัว)",
-      "top_picks": [
-        "ANET (85)",
-        "JMART (95)",
-        "EWY (75)",
-        "SCBKEQTG (75)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
