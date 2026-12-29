@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "30/12/2026 00:39 ICT",
+  "updated_at_ict": "30/12/2026 03:56 ICT",
   "date_ict": "2026-12-30",
   "entries": [
+    {
+      "id": "2026-12-30-thai_funds-daily-pdfemail",
+      "date_ict": "2026-12-30",
+      "time_ict": "03:56",
+      "category": "thai_funds",
+      "category_label": "🏛️ กองทุนไทย (NAV)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (68 สแกน • Strict 5 ตัว)",
+      "top_picks": [
+        "SCBKEQTG (75)",
+        "KKP SEMICON-H (72)",
+        "LHSEMICON-A (71)"
+      ],
+      "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-30.pdf"
+    },
     {
       "id": "2026-12-30-thai_stocks-morning-pdfemail",
       "date_ict": "2026-12-30",
@@ -1019,23 +1036,6 @@
         "SCBNK225 (71)"
       ],
       "pdf_filename": "DipHunter_ThaiFunds_Daily_2026-12-15.pdf"
-    },
-    {
-      "id": "2026-12-15-thai_stocks-close-pdfemail",
-      "date_ict": "2026-12-15",
-      "time_ict": "18:28",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 17 ตัว)",
-      "top_picks": [
-        "GUNKUL (100)",
-        "STECON (94)",
-        "PSL (92)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-15.pdf"
     }
   ]
 }
