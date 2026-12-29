@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "29/12/2026 11:32 ICT",
+  "updated_at_ict": "29/12/2026 11:33 ICT",
   "date_ict": "2026-12-29",
   "entries": [
+    {
+      "id": "2026-12-29-us_stocks-close-pdfemail",
+      "date_ict": "2026-12-29",
+      "time_ict": "11:33",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
+      "top_picks": [
+        "SNOW (87)",
+        "XOM (86)",
+        "AMD (85)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2026-12-29.pdf"
+    },
     {
       "id": "2026-12-29-all-daily-pwa+json",
       "date_ict": "2026-12-29",
@@ -20,23 +37,6 @@
         "SCBKEQTG (74)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2026-12-29-us_stocks-close-pdfemail",
-      "date_ict": "2026-12-29",
-      "time_ict": "07:06",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
-      "top_picks": [
-        "SNOW (87)",
-        "XOM (86)",
-        "AMD (85)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2026-12-29.pdf"
     },
     {
       "id": "2026-12-29-thai_funds-daily-pdfemail",
