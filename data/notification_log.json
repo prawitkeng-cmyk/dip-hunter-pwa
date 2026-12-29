@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "29/12/2026 18:29 ICT",
+  "updated_at_ict": "29/12/2026 22:30 ICT",
   "date_ict": "2026-12-29",
   "entries": [
+    {
+      "id": "2026-12-29-foreign_etfs-daily-pdfemail",
+      "date_ict": "2026-12-29",
+      "time_ict": "22:30",
+      "category": "foreign_etfs",
+      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 3 ตัว)",
+      "top_picks": [
+        "EWY (74)",
+        "SOXX (71)",
+        "CHAT (69)"
+      ],
+      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-29.pdf"
+    },
     {
       "id": "2026-12-29-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-29",
@@ -88,23 +105,6 @@
         "KKP (92)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-29.pdf"
-    },
-    {
-      "id": "2026-12-29-foreign_etfs-daily-pdfemail",
-      "date_ict": "2026-12-29",
-      "time_ict": "00:24",
-      "category": "foreign_etfs",
-      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 4 ตัว)",
-      "top_picks": [
-        "XLE (83)",
-        "EWY (75)",
-        "SOXX (70)"
-      ],
-      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-29.pdf"
     },
     {
       "id": "2026-12-28-thai_stocks-close-pdfemail",
