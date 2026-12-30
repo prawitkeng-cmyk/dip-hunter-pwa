@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "30/12/2026 18:06 ICT",
+  "updated_at_ict": "30/12/2026 21:46 ICT",
   "date_ict": "2026-12-30",
   "entries": [
+    {
+      "id": "2026-12-30-foreign_etfs-daily-pdfemail",
+      "date_ict": "2026-12-30",
+      "time_ict": "21:46",
+      "category": "foreign_etfs",
+      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
+      "channel": "PDF Email",
+      "session": "daily",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 2 ตัว)",
+      "top_picks": [
+        "EWY (75)",
+        "SOXX (71)",
+        "XLE (79)"
+      ],
+      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-30.pdf"
+    },
     {
       "id": "2026-12-30-thai_stocks-close-pdfemail",
       "date_ict": "2026-12-30",
@@ -1019,23 +1036,6 @@
         "NET (79)"
       ],
       "pdf_filename": "DipHunter_USStocks_Open_2026-12-16.pdf"
-    },
-    {
-      "id": "2026-12-16-us_stocks-close-pdfemail",
-      "date_ict": "2026-12-16",
-      "time_ict": "07:05",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
-      "top_picks": [
-        "ANET (84)",
-        "CRWD (78)",
-        "NET (76)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2026-12-16.pdf"
     }
   ]
 }
