@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "30/12/2026 10:15 ICT",
+  "updated_at_ict": "30/12/2026 18:06 ICT",
   "date_ict": "2026-12-30",
   "entries": [
+    {
+      "id": "2026-12-30-thai_stocks-close-pdfemail",
+      "date_ict": "2026-12-30",
+      "time_ict": "18:06",
+      "category": "thai_stocks",
+      "category_label": "🇹🇭 หุ้นไทย (SET100)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 16 ตัว)",
+      "top_picks": [
+        "CRC (96)",
+        "TOP (90)",
+        "STA (89)"
+      ],
+      "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-30.pdf"
+    },
     {
       "id": "2026-12-30-us_stocks-close-pdfemail",
       "date_ict": "2026-12-30",
@@ -1019,24 +1036,6 @@
         "NET (76)"
       ],
       "pdf_filename": "DipHunter_USStocks_Close_2026-12-16.pdf"
-    },
-    {
-      "id": "2026-12-16-all-daily-pwa+json",
-      "date_ict": "2026-12-16",
-      "time_ict": "07:01",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 26 ตัว)",
-      "top_picks": [
-        "ANET (84)",
-        "GUNKUL (100)",
-        "XLE (55)",
-        "SCBKEQTG (75)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
