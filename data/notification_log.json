@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "31/12/2026 10:25 ICT",
-  "date_ict": "2026-12-31",
+  "updated_at_ict": "01/01/2027 04:14 ICT",
+  "date_ict": "2027-01-01",
   "entries": [
+    {
+      "id": "2027-01-01-us_stocks-close-pdfemail",
+      "date_ict": "2027-01-01",
+      "time_ict": "04:14",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 9 ตัว)",
+      "top_picks": [
+        "TXN (88)",
+        "XOM (84)",
+        "DELL (76)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2027-01-01.pdf"
+    },
     {
       "id": "2026-12-31-us_stocks-close-pdfemail",
       "date_ict": "2026-12-31",
@@ -1019,23 +1036,6 @@
         "JMART (93)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-17.pdf"
-    },
-    {
-      "id": "2026-12-17-us_stocks-close-pdfemail",
-      "date_ict": "2026-12-17",
-      "time_ict": "06:25",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 7 ตัว)",
-      "top_picks": [
-        "SNOW (95)",
-        "MU (86)",
-        "TXN (84)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2026-12-17.pdf"
     }
   ]
 }
