@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "31/12/2026 04:06 ICT",
+  "updated_at_ict": "31/12/2026 10:18 ICT",
   "date_ict": "2026-12-31",
   "entries": [
+    {
+      "id": "2026-12-31-all-daily-pwa+json",
+      "date_ict": "2026-12-31",
+      "time_ict": "10:18",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 29 ตัว)",
+      "top_picks": [
+        "XOM (86)",
+        "CRC (96)",
+        "XLE (77)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2026-12-31-us_stocks-close-pdfemail",
       "date_ict": "2026-12-31",
@@ -1018,24 +1036,6 @@
         "TXN (84)"
       ],
       "pdf_filename": "DipHunter_USStocks_Close_2026-12-17.pdf"
-    },
-    {
-      "id": "2026-12-17-all-daily-pwa+json",
-      "date_ict": "2026-12-17",
-      "time_ict": "06:23",
-      "category": "all",
-      "category_label": "ทุกตลาด (4 หมวด)",
-      "channel": "PWA + JSON",
-      "session": "daily",
-      "status": "sent",
-      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 28 ตัว)",
-      "top_picks": [
-        "SNOW (95)",
-        "GUNKUL (100)",
-        "EWY (75)",
-        "SCBKEQTG (75)"
-      ],
-      "pdf_filename": ""
     }
   ]
 }
