@@ -1,8 +1,25 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "01/01/2027 10:27 ICT",
+  "updated_at_ict": "01/01/2027 10:31 ICT",
   "date_ict": "2027-01-01",
   "entries": [
+    {
+      "id": "2027-01-01-us_stocks-close-pdfemail",
+      "date_ict": "2027-01-01",
+      "time_ict": "10:31",
+      "category": "us_stocks",
+      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
+      "channel": "PDF Email",
+      "session": "close",
+      "status": "sent",
+      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 9 ตัว)",
+      "top_picks": [
+        "TXN (88)",
+        "XOM (83)",
+        "DELL (76)"
+      ],
+      "pdf_filename": "DipHunter_USStocks_Close_2027-01-01.pdf"
+    },
     {
       "id": "2027-01-01-all-daily-pwa+json",
       "date_ict": "2027-01-01",
@@ -20,23 +37,6 @@
         "SCBKEQTG (75)"
       ],
       "pdf_filename": ""
-    },
-    {
-      "id": "2027-01-01-us_stocks-close-pdfemail",
-      "date_ict": "2027-01-01",
-      "time_ict": "04:14",
-      "category": "us_stocks",
-      "category_label": "🇺🇸 หุ้นอเมริกา (US Stocks)",
-      "channel": "PDF Email",
-      "session": "close",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 9 ตัว)",
-      "top_picks": [
-        "TXN (88)",
-        "XOM (84)",
-        "DELL (76)"
-      ],
-      "pdf_filename": "DipHunter_USStocks_Close_2027-01-01.pdf"
     },
     {
       "id": "2026-12-31-us_stocks-close-pdfemail",
