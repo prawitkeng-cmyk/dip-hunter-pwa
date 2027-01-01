@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "01/01/2027 04:14 ICT",
+  "updated_at_ict": "01/01/2027 10:27 ICT",
   "date_ict": "2027-01-01",
   "entries": [
+    {
+      "id": "2027-01-01-all-daily-pwa+json",
+      "date_ict": "2027-01-01",
+      "time_ict": "10:27",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 34 ตัว)",
+      "top_picks": [
+        "TXN (88)",
+        "CRC (96)",
+        "SOXX (75)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2027-01-01-us_stocks-close-pdfemail",
       "date_ict": "2027-01-01",
@@ -1019,23 +1037,6 @@
         "XLE (57)"
       ],
       "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-17.pdf"
-    },
-    {
-      "id": "2026-12-17-thai_stocks-morning-pdfemail",
-      "date_ict": "2026-12-17",
-      "time_ict": "11:11",
-      "category": "thai_stocks",
-      "category_label": "🇹🇭 หุ้นไทย (SET100)",
-      "channel": "PDF Email",
-      "session": "morning",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (104 สแกน • Strict 16 ตัว)",
-      "top_picks": [
-        "GUNKUL (100)",
-        "BGRIM (97)",
-        "JMART (93)"
-      ],
-      "pdf_filename": "DipHunter_ThaiStocks_Morning_2026-12-17.pdf"
     }
   ]
 }
