@@ -1,8 +1,26 @@
 {
   "schema_version": "1.0",
-  "updated_at_ict": "01/01/2027 10:31 ICT",
-  "date_ict": "2027-01-01",
+  "updated_at_ict": "02/01/2027 10:01 ICT",
+  "date_ict": "2027-01-02",
   "entries": [
+    {
+      "id": "2027-01-02-all-daily-pwa+json",
+      "date_ict": "2027-01-02",
+      "time_ict": "10:01",
+      "category": "all",
+      "category_label": "ทุกตลาด (4 หมวด)",
+      "channel": "PWA + JSON",
+      "session": "daily",
+      "status": "sent",
+      "summary": "อัปเดต screener_results.json (331 สินทรัพย์ • Strict 34 ตัว)",
+      "top_picks": [
+        "TXN (88)",
+        "CRC (96)",
+        "SOXX (75)",
+        "SCBKEQTG (75)"
+      ],
+      "pdf_filename": ""
+    },
     {
       "id": "2027-01-01-us_stocks-close-pdfemail",
       "date_ict": "2027-01-01",
@@ -1020,23 +1038,6 @@
         "WHA (88)"
       ],
       "pdf_filename": "DipHunter_ThaiStocks_Close_2026-12-17.pdf"
-    },
-    {
-      "id": "2026-12-17-foreign_etfs-daily-pdfemail",
-      "date_ict": "2026-12-17",
-      "time_ict": "14:47",
-      "category": "foreign_etfs",
-      "category_label": "🌍 กองทุนนอก (Foreign ETFs)",
-      "channel": "PDF Email",
-      "session": "daily",
-      "status": "sent",
-      "summary": "ส่งรายงาน PDF Top 10 (55 สแกน • Strict 3 ตัว)",
-      "top_picks": [
-        "EWY (75)",
-        "CHAT (75)",
-        "XLE (57)"
-      ],
-      "pdf_filename": "DipHunter_ForeignETFs_Daily_2026-12-17.pdf"
     }
   ]
 }
